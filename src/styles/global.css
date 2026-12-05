@@ -189,13 +189,19 @@
 
 .article-prose :not(pre) > code {
   font-size: 0.86em;
-  padding: 0.16em 0.42em;
+  padding: 0.16em 0.44em;
   border-radius: 0.375rem;
-  background-color: var(--bg-subtle);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-primary);
+  background-color: rgba(244, 63, 94, 0.08);
+  border: 1px solid rgba(244, 63, 94, 0.16);
+  color: #be123c;
   font-weight: 500;
   word-break: break-word;
+}
+
+.dark .article-prose :not(pre) > code {
+  background-color: rgba(251, 113, 133, 0.13);
+  border-color: rgba(251, 113, 133, 0.24);
+  color: #fda4af;
 }
 
 .article-prose :not(pre) > code::before,
@@ -288,9 +294,10 @@
 .article-prose blockquote {
   margin: 1.5em 0;
   padding: 1rem 1.25rem;
+  border: 1px solid var(--border-subtle);
   border-left: 4px solid var(--accent);
-  background-color: var(--accent-soft);
-  border-radius: 0 0.75rem 0.75rem 0;
+  background-color: var(--bg-subtle);
+  border-radius: 0.65rem;
   font-style: normal;
   color: var(--text-primary);
 }
