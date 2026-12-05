@@ -1,175 +1,169 @@
 ---
 name: write-blog-article
-description: End-to-end reader-first workflow for researching, outlining, drafting, interactively enhancing (MDX), and independently reviewing articles in ximouzhao-blog (Astro 5 + MDX + Mermaid + KaTeX). Use whenever creating a new blog post, rewriting/polishing an existing post for clarity, or turning a complex topic into a reader-friendly explainer.
+description: End-to-end 95-point technical writing and diagram-first workflow for ximouzhao-blog (Astro 5 + MDX + Mermaid v11 + inline SVG + KaTeX). Enforces single ABT spine, 4 genre archetypes, 70/20/10 asymmetric depth budget, Read-See-Play visual architecture, Show-the-Wire physical evidence, sparse signal budget, and 8 binary pre-publish gates. Use whenever creating a new blog post, rewriting/polishing an existing post, or turning a complex topic into a high-craft explainer.
 ---
 
-# Write Blog Article — 读者友好型技术/理性思考写作流
+# Write Blog Article — 95 分技术写作与图解工作流
 
-核心理念：**复杂感往往不是读者不够聪明，而是文章把“脑内模拟、信息检索和去噪”的认知负荷全推给了读者。**
+核心理念：**文章读起来“没重点、很空”，从来不是文笔问题，而是“百科平铺 + 隐藏全貌的伪交互 + 零一手实证 + 过度排版信号”共同导致的认知失焦。**
 
-本工作流保留工程写作的两条底线（**事实可核验** + **因果严密**），摒弃早期 Notion 时代的平台胶水流程，充分利用 **Astro + MDX** 能力，把文章做成真正易读、易扫读、易建立心智模型的作品。
-
----
-
-## 阶段一：读者画像与事实锚定（Fact Gate）
-
-动手写正文前，先明确三件事（简短列在草稿思路或对话中即可，不搞形式主义长文档）：
-
-1. **目标读者与阅读场景**：
-   - 谁会点进来？（例：写过 1–3 年业务系统的后端开发 / 正在纠结订阅哪个 AI 的工程师 / 想避坑的理性消费者）
-   - 读者来之前最常见的**错误直觉（False Mental Model）**是什么？
-   - 读完后能带走的 1 个可操作判断或心智模型是什么？
-2. **关键事实核验表（Claim Matrix）**：
-   - 凡涉及**价格、版本号、模型 ID、Benchmark 分数、云服务配额、源码/协议行为、成分浓度与医学结论**，必须先查证一手权威来源（官方文档 URL、RFC、论文或源码 `path:line`）。
-   - 时效性结论（价格、榜单、政策）必须写明**核验日期与口径边界**（例：“截至 2026 年 12 月”）。
-   - **绝对红线**：未核验的数字宁可写“以官方最新价目为准”或明确标注不确定性，绝不靠记忆编造，也不跨口径硬排“第一名”。
-3. **选定文件格式（`.md` vs `.mdx`）**：
-   - **优先 `.md`**：2000 字以内、结构简单、纯叙事/随笔/单图即可讲清的文章。
-   - **使用 `.mdx`**：满足以下任一特征时升级为 `.mdx`——文章较长需要 `<TlDr>` 入口地图、存在随时间演进的状态/故障/竞态适合 `<StepWalkthrough>`、需要明确对比误区与真相（`<CompareGrid>`）、有多角色/多选型路径（`<Tabs>`）、术语密集（`<Term>`）或需折叠进阶推导（`<DeepDive>`）。
-   - **原则**：MDX 组件只服务于**降低认知负荷**，绝不为了炫技堆砌组件。
+写出一篇让人读完、收藏并愿意截图转发的技术好文，靠的是四件事：**做减法（单一主轴）、造梯度（70/20/10 主峰）、画全景（Read → See → Play）、亮实证（Show the Wire）**。
 
 ---
 
-## 阶段二：结构与认知负荷设计（Cognitive Load Architecture）
+## 阶段一：立项定调与事实锚定（Scope, Spine & Fact Gate）
 
-按“**先痛点 → 再速览 → 先具体例子后抽象规律 → 再边界与反例**”编排大纲：
+动笔前先在思路或对话中敲定 5 件事（简明列出，不搞形式主义长文档）：
 
-1. **开篇钩子（30 秒内抓住人）**：
-   - 用一个具体场景、真实线上故障或反直觉现象开场（参考 `ddd-guide.md` 的“周五下午运营发来需求”），避免“随着互联网的高速发展……”“XXX 是一种重要的……”这类教科书废话。
-   - 长文（>2000 字）在开篇钩子之后立即放 `<TlDr>`，给出 3 条核心结论与直达章节，照顾扫读读者。
-2. **自下而上的脚手架（Bottom-Up Scaffolding）**：
-   - 先讲最小可理解的具体例子（带真实数字/真实请求），等读者建立直觉后再提炼抽象概念和通用规则。
-   - **单一贯穿主线**：全文尽量共用同一组角色与场景（例如同一个“下单 → 支付 → 履约”案例或同一套 Redis 主从集群），不要每换一节就换一套新比喻。
-3. **问题驱动的标题（Question-Driven H2）**：
-   - 二级标题尽量写成读者脑中自然冒出的下一个问题（如 `## 为什么业务一复杂，代码就失控？`、`## 系统太大，该从哪里下刀？`），让右侧 TOC 本身就是一张清晰的故事线。
-4. **必须写清“边界与反例”**：
-   - 每篇技术/方法论/选型文章都必须包含一节或一段说明：**它不解决什么问题、什么情况下不该用它、常见误用是什么**。
+### 1. 锁定唯一 Diátaxis 象限
+在 **Explanation（解释机制）**、**How-To（实战指南）**、**Reference（参数速查）**、**Tutorial（零基础上手）** 中**只选一个**。绝不把机制深挖写成参数百科，也不把实战选型写成抽象理论导论。
 
----
+### 2. 选定 4 类高分体裁原型之一
 
-## 阶段三：撰写规范与 MDX 形式编排
+| 体裁原型 | 开篇与 TL;DR 策略 | 65%–70% 主战场节奏 | 必配核心视觉骨架 | 反套路收尾 |
+| :--- | :--- | :--- | :--- | :--- |
+| **1. 机制 / 事故深挖**<br>Mechanism & Incident Deep-Dive | **禁用剧透式 `<TlDr>`**。直接甩带时间戳的故障现场、异常指标或 3–5 行报错/抓包日志撕开信息缺口 | 异常现象 → 抛出并证伪最自然的直觉猜想 → 击穿核心竞态与底层不变量 → 护栏与复现验证 | 全景 `sequenceDiagram` / `stateDiagram-v2` / 内存缓冲 SVG + 真实终端/日志 Trace | 首尾闭环（回到开篇现场一眼看透根因）+ 3–5 条可复制排障/核对命令 |
+| **2. 架构权衡 / 工程思辨**<br>Tradeoff & Architecture Essay | **SCQA + 前 200 字亮锋利立场**（*Bold, But True*）；不写四平八稳导语 | 钢人论证（公平呈现反方最强理由）→ 拆穿 1–2 个隐藏约束（尾延迟/分区/运维税）→ 诚实暴露己方死穴 | 硬阈值对比矩阵、故障域拓扑小多图、临界曲线；正文严守因果散文 | 二元决策铁律：满足哪些硬条件选 A，跨过哪条线绝不选 A |
+| **3. 实战选型 / 决策指南**<br>Practical Decision & How-To | **严格结论先行**（允许文首放 `<TlDr>`）：先划清适用前提，30 秒内给 80% 场景通用的 Golden Path | 按生产踩坑风险推进：默认最佳实践 → 集中打穿 3–4 个高频翻车点（错 vs 对 Diff）→ 边缘细节外链 | 精简决策流 `flowchart TD`（≤7 节点）+ 最小可运行配置 + 正反 Diff | 上线前 5 项硬核 Checklist（每项附验证命令与合格输出） |
+| **4. 硬核科普 / 心智模型**<br>Conceptual Explainer | **禁用抽象定义与 `<TlDr>`**。用零门槛生活悖论或反常识现象撬动好奇心 | 单一贯穿隐喻 → 构造最简 1.0 玩具模型 → 故意让它撞墙，逐步逼出 2.0/3.0 真实机制 | 同画幅逐层演进图（在同一视觉骨架上叠加模块与冲突点） | 心智模型迁移到意外的相邻领域，留余韵而非写“综上所述” |
 
-### 1. 视觉节奏与移动端呼吸感（390px 友好）
-- **短段原则**：单段尽量控制在 **80–140 字（2–4 句，手机屏 3–5 行）**，超过 180 字主动拆分。
-- **视觉锚点节奏**：每 **350–500 字** 至少出现一个结构化视觉锚点（Mermaid 图 / `<CompareGrid>` / `<StepWalkthrough>` / 精炼表格 / 短代码块 / `<Callout>`），禁止连续两屏以上纯文字墙。
-- **术语轻量引入**：
-  - `.md` 文章首次出现术语时按依赖顺序给出 `中文名（English Name，缩写）` 并用半句话解释作用。
-  - `.mdx` 文章如遇高频或打断句式的专业词，优先用 `<Term>` 浮层承接解释，保持主句利落。
-- **禁止元叙事废话**：不要写“本文主载体为图表”“如上文所述，我们在第二章将探讨……”这类编辑视角腔调，直接把内容顺畅展开。
+### 3. 写死一句 ABT 单一主轴（Single ABT Spine）
+用一句话钉死全文脊柱，并遵循**“切口极窄，切口之内打穿”（Narrow Scope, Complete Closure）**：
 
-### 2. 读者友好组件选型速查表（`src/components/mdx/`）
+> “[A 常规认知或默认做法]，**但是**在 [B 具体物理边界或故障条件] 下必然崩塌，**因此**真正起作用的核心机制与护栏是 [T 唯一可迁移洞察]。”
 
-| 读者痛点 / 内容形态 | 选用组件 / 语法 | Hydration | 使用建议 |
-| --- | --- | --- | --- |
-| 长文想 10 秒看懂结论与跳读 | `<TlDr />` | 零 JS (`.astro`) | 放在长文开篇痛点后，3 条结论以内 |
-| 随时间演进的流程/故障/竞态/握手 | `<StepWalkthrough client:visible />` | React Island | 3–6 步最佳，每步突出“状态变化 + 关键点” |
-| 误区 vs 真相 / 改前 vs 改后 / 方案对比 | `<CompareGrid />` | 零 JS (`.astro`) | 2 列对比，比长段落和宽表格直观得多 |
-| 多路径选型 / 多语言代码示例 | `<Tabs client:visible />` | React Island | 让不同读者只看自己关心的路径（2–4 个标签） |
-| 句中专业术语不想用长括号打断阅读 | `<Term client:visible />` | React Island | 仅用于关键陌生词，单篇克制使用（≤8 处） |
-| 底层源码、数学推导、冷门边界细节 | `<DeepDive />` | 零 JS (`.astro`) | 默认折叠，让主线流畅同时满足进阶读者 |
-| 关键结论、踩坑警告、价格时效声明 | `<Callout />` 或 `> 💡` | 零 JS (`.astro`) | 整篇 ≤4 处，避免到处高光反而失焦 |
-| 静态架构拓扑、模块依赖、决策树 | ` ```mermaid ` | 懒加载 | 节点文案精炼（≤12 字），优先 `LR` 或简洁 `TD` |
+- **边界外狠砍**：对 B→T 闭环无直接贡献的支线（如产品功能清单、跨篇对比）整节砍掉，仅在合适处留一句外链。
+- **主问题内闭环**：属于主问题自身的真实致命路径必须 MECE 覆盖，绝不漏掉线上真会出事的另一半。
 
-### 3. MDX 组件用法模板
+### 4. 规划 70 / 20 / 10 非对称篇幅预算
+- **~20%**：立住具体现场、引入朴素 baseline 并亲手看着它撞墙（Bottom-Up 演进，留存证伪过程，绝不“天降架构”）。
+- **~70%（硬底线 55%–70%）**：全部重火力与最重静态全景图集中在 B→T 的 **1–2 个核心主峰章节**。严禁各 H2 均摊 10%–15% 篇幅的百科大纲式平均主义。
+- **~10%**：边界护栏、上线核对卡与闭环收尾。
 
-```mdx
----
-title: "文章标题"
-slug: "my-article-slug"
-date: 2026-12-06
-updated: 2026-12-06
-category: "技术分享"
-tags: ["架构", "Redis"]
-summary: "一句话说清本文解决什么问题与核心结论。"
-cover: "/images/posts/my-article-slug/cover.png"
-draft: true
----
+### 5. 建立一手事实核验表（Claim Matrix）
+- 凡涉及**价格、版本号、模型 ID、Benchmark、云配额、协议/源码行为、配置键名、真实报错字符串与日志格式**，必须先核验一手权威来源（官方文档 URL、RFC、论文或源码 `path:line`）。
+- 时效性结论（价格、榜单、政策）写明核验日期与适用口径（例：“截至 2026 年 12 月”）。
+- **红线**：未核验数字宁可显式标注不确定性或指向官方价目表，绝不凭记忆编造，不跨口径排榜，不拿虚构数据冒充线上真实日志。
 
-import TlDr from '@/components/mdx/TlDr.astro';
-import Callout from '@/components/mdx/Callout.astro';
-import CompareGrid from '@/components/mdx/CompareGrid.astro';
-import DeepDive from '@/components/mdx/DeepDive.astro';
-import StepWalkthrough from '@/components/mdx/StepWalkthrough.tsx';
-import Term from '@/components/mdx/Term.tsx';
-import Tabs from '@/components/mdx/Tabs.tsx';
-
-<TlDr
-  audience="写过 1–3 年后端、想彻底搞懂原理的工程师"
-  takeaways={[
-    '核心结论 1（带因果，不喊口号）',
-    '核心结论 2（指出常见误区）',
-    '核心结论 3（给出可落地的判断标准）',
-  ]}
-  readingPath={[
-    { label: '看故障演练', href: '#故障是如何发生的' },
-    { label: '直接看选型建议', href: '#什么时候不该用' },
-  ]}
-/>
-
-在分布式锁里，最容易被忽略的是 <Term client:visible term="TOCTOU（检查与使用的时间差）" explain="先检查某个条件成立，再执行操作，但在两步之间状态已被另一个请求改掉。">TOCTOU 竞态</Term>。
-
-<StepWalkthrough
-  client:visible
-  title="一次主从切换为什么会丢锁？"
-  steps={[
-    {
-      title: '客户端 A 在主节点加锁成功',
-      tag: '正常',
-      tone: 'info',
-      summary: '客户端 A 向 Master 写入 lock_key，Master 立刻返回 OK，并异步向 Replica 复制。',
-      code: 'SET lock:order:42 clientA NX PX 10000  --> OK',
-    },
-    {
-      title: '复制完成前主节点宕机',
-      tag: '竞态窗口',
-      tone: 'danger',
-      summary: 'Master 还没把这条写入同步给 Replica 就断电，Sentinel 将 Replica 提升为新 Master。',
-      highlight: '新 Master 内存里根本没有 lock:order:42。',
-    },
-    {
-      title: '客户端 B 同时拿到同一把锁',
-      tag: '锁失效',
-      tone: 'warning',
-      summary: '客户端 B 向新 Master 加锁同样成功，两个客户端开始并发修改同一订单。',
-    },
-  ]}
-/>
-
-<CompareGrid
-  leftTitle="常见误区"
-  rightTitle="真实机制"
-  leftTone="bad"
-  rightTone="good"
-  leftItems={[
-    '以为 Redis 主从复制是强同步的',
-    '以为把锁超时调大就能避免并发冲突',
-  ]}
-  rightItems={[
-    '默认异步复制存在毫秒级丢失窗口',
-    '真正保证正确性靠数据库唯一键或 fencing token',
-  ]}
-/>
-
-<DeepDive title="展开看：为什么 Redlock 也无法彻底消除 GC 停顿问题？" badge="进阶 · 2 分钟">
-这里放源码细节、公式推导或冷门边界条件，支持标准 Markdown 与代码块。
-</DeepDive>
-```
-
-### 4. Astro / KaTeX / Mermaid 避坑硬规则
-- 美元金额**一律转义**：`\$20/月`、`\$0.50`（绝不写裸 `$20 ... $50`，否则触发 `remark-math`）。
-- `<StepWalkthrough>`、`Tabs`、`<Term>` 必须带 `client:visible`（不带则客户端无法点击）。
-- 草稿阶段务必保持 `draft: true`，审稿与本地渲染通过后再改为 `draft: false`。
+### 6. 选择文件格式（`.md` vs `.mdx`）
+- **优先 `.md`**：Mermaid v11（含 `%% title:` 自动图题与 SVG Lightbox）+ 标准 Markdown 足以写出 95 分硬核长文。
+- **升级 `.mdx`**：仅当需要 `<Figure>` 包裹定制内联 SVG（`src/components/diagrams/`）、`<DeepDive>`、`<CompareGrid>`、`<Tabs>`、`<TlDr>`（仅限允许体裁）或真交互参数沙盒时使用。组件只服务于降低认知负荷，绝不为了“排版丰富”套壳。
 
 ---
 
-## 阶段四：独立审稿与本地验收（Review Gate）
+## 阶段二：视觉骨架先行（Visual-First — Read → See → Play）
 
-写完初稿后，**禁止直接宣称完成**。必须完成以下三步：
+**写正文之前，先敲定并画出全文所有核心静态全景图。**
 
-1. **冷读审稿**：对照同目录 [review-checklist.md](./review-checklist.md) 逐项核查（事实准确性、认知负荷、移动端段落节奏、边界说明、渲染安全）。复杂长文可启动独立子 Agent 扮演“挑剔读者 + 事实核查员”审稿。
-2. **本地构建校验**：
+### 1. Read → See → Play 铁律（彻底封杀伪交互）
+- **Read & See（静态全景图做第一性骨架，承担 90%+ 理解）**：凡涉及多角色并发、时间竞态、状态机流转、内存/缓冲偏移或故障域隔离，**必须先给默认全展开的静态全景图**。图负责呈现“同一时刻谁在干什么、先后顺序与重叠故障窗在哪”，紧邻正文负责解释因果并显式回指图中步骤/指针。
+- **Play（真交互仅允许两种增量，绝不替代全景图）**：
+  1. **可调参数沙盒（Direct Manipulation）**：空间模型常驻屏幕，读者拖动 1–3 个真实变量（如断连秒数、存活节点数）实时触发临界故障点。
+  2. **常驻画布累积聚焦**：完整架构/时序画布始终可见，步进控件仅高亮当前路径、淡化其余部分，绝不隐藏历史状态。
+- **明确封杀**：**严禁使用 `<StepWalkthrough>` 或任何“点一次只露一步”的文字轮播卡、手风琴、隐藏 Tab 来替代时序图或状态机。**隐藏上一步会触发瞬时信息效应（Transient Information Effect），直接摧毁工作记忆对并发错位的直觉把握。
+
+### 2. 图型决策矩阵（Diagram Selection Matrix）
+
+| 认知任务 / 内容形态 | 必须选用的图型 | 推荐载体 | 严禁的偷懒替代 |
+| :--- | :--- | :--- | :--- |
+| 多角色跨时间交互、并发竞态、网络握手、故障切换与丢写窗 | `sequenceDiagram`（带 `autonumber` + 红色 `rect` 标故障窗） | Mermaid v11（需对角延迟线时用定制 SVG） | 严禁用纯文字或 `<StepWalkthrough>` 轮播替代 |
+| 协议或节点生命周期状态跃迁（如 SDOWN→ODOWN→Failover） | `stateDiagram-v2`（箭头显式标注守卫条件） | Mermaid v11 | 严禁只用无序列表口述状态转移 |
+| 内存/磁盘布局、环形缓冲区、字节偏移、报文位图、故障域小多图 | 定制内联 SVG（真实刻度、指针、有效/覆盖区或左右小多图） | `src/components/diagrams/*.astro`（零 JS） | 严禁只口头比喻或用扁平 `flowchart LR` 凑数 |
+| 选型分支、排障决策树 | 精简 `flowchart TD`（**≤ 7 节点**，单节点 ≤ 12 字） | Mermaid v11 | 严禁画出 >10 个框的蜘蛛网 |
+| 真实命令、返回码、配置阈值与故障日志实证 | Annotated Terminal Trace（行尾精准语义注释） | Shiki 代码块 | 严禁只用抽象话术转述结果 |
+
+### 3. 大师级制图 4 条卫生铁律
+1. **60-30-10 配色与眯眼测试**：60% 中性骨架色，30% 区分角色与正常路径，**仅 10% 高饱和红/橙色留给全场唯一故障点、丢写窗或溢出区**。眯眼看 2 秒应直指病灶。
+2. **直接标注消灭分离图例**：把 `offset = 10,850,000`、`3ms 丢写窗口`、`已被覆盖` 直接贴在箭头或色块旁，消除眼球往返折返。
+3. **小多图替代蜘蛛网大图**：并排画 2 张各 4 节点的对比小图（如“3 节点容错 vs 2 节点挂 1 即瘫”），绝不把 15 节点塞进一张交叉大图。
+4. **每图必配结论型图题**：禁止写“图 1：Redis 主从复制示意图”；必须写成读者扫一眼就能带走的论点（例：“图 1：Master 写完内存即 ACK，复制流尚在途中宕机导致 40 字节已确认写入丢失”）。
+
+---
+
+## 阶段三：撰写规范、信号预算与组件语法（Drafting & Signal Budget）
+
+### 1. 体裁分流的 TL;DR 与开篇
+- **机制/事故深挖** & **硬核科普**：**严禁文首剧透式 `<TlDr>`**。开篇直接抛异常现场、报错 Trace 或生活悖论，用信息缺口把读者拉进推导。
+- **实战选型/决策指南**：允许且推荐在适用前提之后立即给出 `<TlDr>` 或 30 秒 Golden Path。
+- **架构权衡/工程思辨**：SCQA 切入，前 200 字亮出 *Bold, But True* 判断。
+
+### 2. Show the Wire + 观点锋利但划清边界
+- **150–200 字物理锚点铁律**：每条核心论断之后 **150–200 字内**，必须落地至少一个不可辩驳的一手物理锚点——可复制的真实命令与返回码、精确到字节/毫秒的偏移与临界算式、带时间戳的真实日志，或 15–30 行最小可运行代码。
+- **至少 ≥2 处认知翻转**：主动立起读者最自然的直觉误解（“以为补上 X 就稳了”），再拿物理约束当面击穿它（“但在条件 Y 下依然崩塌”）。
+- **Bold, But True + 翻车诚实度**：绝不写“各有优劣，请结合业务场景综合评估”。给出可证伪的条件与临界阈值，并诚实写明推荐方案上线后的失效边界、代价与监控/熔断护栏。
+
+### 3. 散文写因果，列表写枚举
+- 凡包含“因为 → 导致 → 反而引发”的机理推演，**必须写成连贯自然的因果散文**（如 Amazon 6-Pager）。
+- Bullet 列表与表格仅用于严格并列的维度对比、参数速查与上线核对清单。
+- 保持 390px 移动端呼吸感（单段原则 80–160 字 / 手机 3–5 行），彻底杜绝“本文主载体为图表”“如上文所述，下一章我们将……”等元叙事腔调。
+
+### 4. 严控信号预算（Signal Budget）与防套壳测试
+**废除“每 350–500 字强插一个组件”的机械指标**，改由以下硬上限约束：
+- **Callout 提示框**：全篇 **≤ 2–3 个**，只留给“忽略必踩线上大坑”或“核心认知翻转”。
+- **正文加粗占比**：严格 **< 10%**，只加粗可串起扫读主干的关键短语；禁止整句加粗，禁止连续 ≥3 段出现“加粗词 + 对称两句”或“不仅是 X，更是 Y”等 AI 腔句式。
+- **装饰性 MDX 组件行数占比**：**≤ 15%**（不含 `<Figure>` 静态图容器与定制内联 SVG）。
+- **零回声原则（Zero Echo）**：相邻两屏绝不把正文换个说法再塞进 `<Callout>`、`<CompareGrid>` 或小节总结里复读。
+- **Strip-the-Chrome & Coherence 删减测试**：假想剥掉所有卡片、徽章和提示框退回纯 Markdown，文章必须依然硬核有骨架；指着每个组件和配图问一句“删掉它，读者对核心机制的理解会受损吗？”若答案只是“页面变素了”，立刻删。
+
+### 5. 组件速查与渲染硬规则（`src/components/mdx/` & `src/components/diagrams/`）
+
+| 内容形态 | 选用组件 / 语法 | Hydration | 使用规范 |
+| :--- | :--- | :--- | :--- |
+| 带图号、结论图题与点击放大 Lightbox 的图容器 | `<Figure number="图 1" caption="..." zoomable>` | 零 JS (`.astro`) | 承接 Mermaid、定制 SVG 或图片；`zoomable` 默认 `true` |
+| 内存/缓冲偏移、字节位图、故障域小多图 | `src/components/diagrams/*.astro` | 零 JS (`.astro`) | 响应式 `viewBox`，用 `--bg-card`/`--bg-subtle`/`--border-subtle`/`--text-primary`/`--text-secondary`/`--text-muted`/`--accent` 适配深浅模式 |
+| 时序图 / 状态机 / ≤7 节点精简决策树 | ```` ```mermaid ````（v11 `neo` + Lightbox） | 懒加载 | 纯 `.md` 可在首行写 `%% title: 结论图题` 自动生成 `<figcaption>`；禁止节点内写 `<br>` 等原始 HTML，改用 `\n` |
+| 选型/决策指南文首 30 秒速览 | `<TlDr />` | 零 JS (`.astro`) | **仅限选型/决策指南**；机制深挖与硬核科普禁用 |
+| 正反误区对照 / 方案硬阈值对比 | `<CompareGrid />` | 零 JS (`.astro`) | 克制使用，严禁与紧邻正文同义复读 |
+| 源码推导、冷门边界、参考文献汇总 | `<DeepDive />` | 零 JS (`.astro`) | 默认折叠，绝不把核心主链路藏进折叠块 |
+| 极少数致命线上坑提示 | `<Callout />` | 零 JS (`.astro`) | 全篇 ≤ 2–3 个，零回声 |
+| 多语言代码 / 多场景配置切换 | `<Tabs client:visible />` | React Island | 仅用于同层级并列路径（2–4 标签），绝不隐藏时序步骤 |
+| 句中陌生术语轻浮层 | `<Term client:visible />` | React Island | 克制使用（≤ 4–6 处），行内半句话更顺时直接写正文 |
+| ~~`StepWalkthrough.tsx`~~ | **已废弃（禁止替代时序/状态图）** | — | **严禁在新文章中用点击文字步进卡替代全景时序图或状态机** |
+
+**`<Figure>` 与 Mermaid / KaTeX 语法硬约束：**
+1. **MDX 空行铁律**：用 `<Figure>` 包裹 fenced ```` ```mermaid ```` 代码块时，开标签后与闭标签前**必须各留一个空行**，否则 MDX 会把围栏当纯文本解析：
+   ````mdx
+   import Figure from '@/components/mdx/Figure.astro';
+   import ReplBacklogDiagram from '@/components/diagrams/ReplBacklogDiagram.astro';
+
+   <Figure number="图 1" caption="Master 写完内存即回 OK，复制流在途宕机导致 40B 已确认写入蒸发">
+
+   ```mermaid
+   sequenceDiagram
+       autonumber
+       participant App as App 客户端
+       participant M as Master
+       App->>M: HSET cart:u1024 sku:88 1
+       M-->>App: (integer) 1
+   ```
+
+   </Figure>
+
+   <Figure number="图 2" caption="默认 1MB repl_backlog_buffer 在 10MB/s 写入下仅 0.1 秒即溢出触发全量风暴">
+     <ReplBacklogDiagram />
+   </Figure>
+   ````
+2. **纯 `.md` 自动图题**：在不引入 MDX 的 `.md` 文章中，直接在 ```` ```mermaid ```` 首行写 `%% title: 结论型图题`，渲染层会自动剥离注释并在图下生成 `<figcaption>`（已包在 `<Figure>` 内时无需重复写 `%% title:`）。
+3. **美元货币 `$` 一律转义**：本站启用 `remark-math` + KaTeX，正文中表示金额必须写成 `\$20/月`、`\$0.50`（绝不在同段放两个未转义 `$`）；Shell 提示符 `$` 只放代码块内。
+4. **Hydration 与草稿**：React 组件（`Tabs` / `Term`）必须带 `client:visible`；写作与审稿期间 Frontmatter 保持 `draft: true`，验收通过后再改 `draft: false`。
+
+---
+
+## 阶段四：独立审稿与本地验收（Review & Verification Gate）
+
+初稿完成后**禁止直接宣称完成**，必须按顺序通过三道硬验收：
+
+1. **8 条二元硬门禁冷读审稿**：
+   逐条对照同目录 [review-checklist.md](./review-checklist.md) 的 **8 条发布前二元硬门禁**与事实/工程清单验真。任意一条答“不过”，先动手术再发版。复杂长文建议起独立审稿 subagent 扮演“挑剔资深工程师 + 事实核查员”冷读挑刺。
+2. **本地类型与构建校验**：
    ```bash
    npm run check && npm run build
    ```
-   确认 0 TypeScript 错误、0 Astro/MDX 解析报错、0 KaTeX 警告，Pagefind 索引成功生成。
-3. **视觉抽检（涉及新 MDX 组件或复杂 Mermaid 时）**：启动 `npm run dev` 或 `npm run preview`，在桌面宽屏与手机宽度（约 390px）确认暗黑/浅色模式、交互组件点击、代码复制和图表无溢出截断，再将 `draft: false` 提交发布。
+   确认 0 TypeScript / Astro / MDX 报错、0 KaTeX 警告，Pagefind 中文索引正常生成。
+3. **双端双主题视觉抽检**：
+   启动 `npm run dev` 或 `npm run preview`，在**桌面宽屏**与 **390px 移动端**、**浅色与深色模式**下实测：
+   - 所有 Mermaid 图与定制内联 SVG 清晰无裁切、深浅对比度良好；
+   - 点击 Mermaid 图与 `<Figure zoomable>` 可正常打开 SVG Lightbox 放大并用遮罩或 `Escape` 关闭；
+   - 代码块、表格无横向割裂，交互组件正常响应。
+
+全部通过后再将 Frontmatter 改为 `draft: false` 提交发布。

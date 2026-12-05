@@ -1,0 +1,437 @@
+---
+/**
+ * Zero-JS inline SVG small-multiples diagram comparing:
+ * Left: 3 Sentinels across 3 independent fault domains (quorum=2, majority=2) -> failover succeeds.
+ * Right: 2 Sentinels anti-pattern (quorum=1, majority=2) -> ODOWN reached, Leader election paralyzed.
+ */
+---
+
+<svg
+  viewBox="0 0 880 404"
+  width="100%"
+  class="sentinel-quorum-svg"
+  role="img"
+  aria-label="Sentinel 3 节点跨独立故障域与 2 节点凑数部署对比：3 节点挂 1 个后剩余 2 票满足 majority 切主成功；2 节点挂 1 个后仅剩 1 票小于 majority 导致切主瘫痪"
+>
+  <defs>
+    <marker id="sq-arrow-green-end" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981" />
+    </marker>
+    <marker id="sq-arrow-green-start" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 10 1 L 0 5 L 10 9 z" fill="#10b981" />
+    </marker>
+  </defs>
+
+  <!-- ==================== LEFT PANEL: 3 Sentinels (Recommended) ==================== -->
+  <g>
+    <rect
+      x="12"
+      y="12"
+      width="418"
+      height="380"
+      rx="14"
+      fill="var(--bg-card)"
+      stroke="#10b981"
+      stroke-opacity="0.45"
+      stroke-width="1.4"
+    />
+    <!-- Panel Header -->
+    <path
+      d="M 13 26 Q 13 13 26 13 L 416 13 Q 429 13 429 26 L 429 70 L 13 70 Z"
+      class="sq-green-header"
+    />
+    <rect x="28" y="25" width="46" height="22" rx="11" fill="#10b981" />
+    <text x="51" y="40" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">推荐</text>
+    <text x="84" y="39" class="sq-panel-title">3 Sentinel 跨 3 独立故障域</text>
+    <text x="84" y="58" class="sq-mono sq-small sq-green-text sq-bold">
+      quorum = 2 · majority = ⌊3/2⌋ + 1 = 2
+    </text>
+
+    <!-- AZ-A (DOWN) -->
+    <rect
+      x="28"
+      y="84"
+      width="184"
+      height="90"
+      rx="10"
+      class="sq-down-zone"
+      stroke="#ef4444"
+      stroke-opacity="0.6"
+      stroke-width="1.3"
+      stroke-dasharray="5 4"
+    />
+    <text x="38" y="102" class="sq-small sq-red-text sq-bold">AZ-A（整区断电 / 断网）</text>
+    <circle cx="196" cy="98" r="9" fill="#ef4444" />
+    <text x="196" y="102" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">✕</text>
+
+    <rect
+      x="38"
+      y="115"
+      width="70"
+      height="46"
+      rx="7"
+      fill="var(--bg-card)"
+      fill-opacity="0.55"
+      stroke="var(--border-subtle)"
+      stroke-dasharray="3 3"
+    />
+    <text x="73" y="135" text-anchor="middle" class="sq-mono sq-muted sq-bold" font-size="12">S1</text>
+    <text x="73" y="151" text-anchor="middle" class="sq-muted" font-size="10.5">失联</text>
+
+    <rect
+      x="116"
+      y="115"
+      width="86"
+      height="46"
+      rx="7"
+      fill="var(--bg-card)"
+      fill-opacity="0.55"
+      stroke="#ef4444"
+      stroke-opacity="0.45"
+      stroke-dasharray="3 3"
+    />
+    <text x="159" y="135" text-anchor="middle" class="sq-mono sq-red-text sq-bold" font-size="12">Master</text>
+    <text x="159" y="151" text-anchor="middle" class="sq-red-text" font-size="10.5">不可达</text>
+
+    <!-- AZ-B (UP) -->
+    <rect
+      x="230"
+      y="84"
+      width="184"
+      height="90"
+      rx="10"
+      fill="var(--bg-subtle)"
+      stroke="var(--border-subtle)"
+      stroke-width="1.3"
+      stroke-dasharray="5 4"
+    />
+    <text x="240" y="102" class="sq-small sq-green-text sq-bold">AZ-B（健康存活）</text>
+    <circle cx="398" cy="98" r="5" fill="#10b981" />
+
+    <rect x="240" y="115" width="68" height="46" rx="7" fill="var(--bg-card)" stroke="#10b981" stroke-width="1.5" />
+    <text x="274" y="135" text-anchor="middle" class="sq-mono sq-green-text sq-bold" font-size="12">S2</text>
+    <text x="274" y="151" text-anchor="middle" class="sq-secondary" font-size="10.5">投票 +1</text>
+
+    <rect
+      x="316"
+      y="115"
+      width="88"
+      height="46"
+      rx="7"
+      fill="var(--bg-card)"
+      stroke="var(--accent)"
+      stroke-width="1.5"
+    />
+    <text x="360" y="135" text-anchor="middle" class="sq-mono sq-indigo-text sq-bold" font-size="11.5">
+      Replica-1
+    </text>
+    <text x="360" y="151" text-anchor="middle" class="sq-indigo-text" font-size="10.5">升为新主</text>
+
+    <!-- AZ-C (UP) -->
+    <rect
+      x="96"
+      y="196"
+      width="212"
+      height="72"
+      rx="10"
+      fill="var(--bg-subtle)"
+      stroke="var(--border-subtle)"
+      stroke-width="1.3"
+      stroke-dasharray="5 4"
+    />
+    <text x="108" y="213" class="sq-small sq-green-text sq-bold">AZ-C（健康存活）</text>
+    <circle cx="292" cy="209" r="5" fill="#10b981" />
+
+    <rect
+      x="108"
+      y="221"
+      width="96"
+      height="38"
+      rx="7"
+      fill="var(--bg-card)"
+      stroke="var(--border-subtle)"
+      stroke-width="1.2"
+    />
+    <text x="156" y="238" text-anchor="middle" class="sq-mono sq-primary sq-bold" font-size="11.5">Replica-2</text>
+    <text x="156" y="252" text-anchor="middle" class="sq-muted" font-size="10.2">改追新主</text>
+
+    <rect x="212" y="221" width="84" height="38" rx="7" fill="var(--bg-card)" stroke="#10b981" stroke-width="1.5" />
+    <text x="254" y="238" text-anchor="middle" class="sq-mono sq-green-text sq-bold" font-size="12">S3</text>
+    <text x="254" y="252" text-anchor="middle" class="sq-secondary" font-size="10.2">投票 +1</text>
+
+    <!-- Bidirectional green vote arrow directly linking S2 (AZ-B) and S3 (AZ-C) -->
+    <line
+      x1="264"
+      y1="178"
+      x2="264"
+      y2="192"
+      stroke="#10b981"
+      stroke-width="2"
+      marker-start="url(#sq-arrow-green-start)"
+      marker-end="url(#sq-arrow-green-end)"
+    />
+    <rect x="318" y="206" width="96" height="44" rx="8" class="sq-green-pill" />
+    <text x="366" y="225" text-anchor="middle" class="sq-mono sq-small sq-green-text sq-bold">S2 ↔ S3</text>
+    <text x="366" y="242" text-anchor="middle" class="sq-small sq-green-text">2/3 票过半</text>
+
+    <!-- Broken link indicator from AZ-A to AZ-C -->
+    <line
+      x1="120"
+      y1="174"
+      x2="140"
+      y2="196"
+      stroke="#ef4444"
+      stroke-opacity="0.55"
+      stroke-width="1.4"
+      stroke-dasharray="3 3"
+    />
+
+    <!-- Bottom Verdict Left -->
+    <rect x="28" y="282" width="386" height="96" rx="10" class="sq-green-verdict" />
+    <text x="44" y="305" class="sq-primary" font-size="12">
+      ✓ 存活 2 ≥ quorum (2) → 达成 <tspan class="sq-mono sq-bold">+odown</tspan>
+    </text>
+    <text x="44" y="328" class="sq-primary" font-size="12">
+      ✓ 得票 2 ≥ majority (2) → 选出 <tspan class="sq-mono sq-bold">Leader</tspan>
+    </text>
+    <text x="44" y="357" class="sq-green-text sq-bold" font-size="12.5">
+      结果：自动提升 Replica-1，秒级恢复可写
+    </text>
+  </g>
+
+  <!-- ==================== RIGHT PANEL: 2 Sentinels (Anti-Pattern) ==================== -->
+  <g>
+    <rect
+      x="450"
+      y="12"
+      width="418"
+      height="380"
+      rx="14"
+      fill="var(--bg-card)"
+      stroke="#ef4444"
+      stroke-opacity="0.45"
+      stroke-width="1.4"
+    />
+    <!-- Panel Header -->
+    <path
+      d="M 451 26 Q 451 13 464 13 L 854 13 Q 867 13 867 26 L 867 70 L 451 70 Z"
+      class="sq-red-header"
+    />
+    <rect x="466" y="25" width="54" height="22" rx="11" fill="#ef4444" />
+    <text x="493" y="40" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">反模式</text>
+    <text x="530" y="39" class="sq-panel-title">2 Sentinel 凑数部署</text>
+    <text x="530" y="58" class="sq-mono sq-small sq-red-text sq-bold">
+      quorum = 1 · majority = ⌊2/2⌋ + 1 = 2
+    </text>
+
+    <!-- Node A (DOWN) -->
+    <rect
+      x="466"
+      y="92"
+      width="166"
+      height="146"
+      rx="10"
+      class="sq-down-zone"
+      stroke="#ef4444"
+      stroke-opacity="0.6"
+      stroke-width="1.3"
+      stroke-dasharray="5 4"
+    />
+    <text x="478" y="112" class="sq-small sq-red-text sq-bold">节点 A（宕机 / 失联）</text>
+    <circle cx="616" cy="108" r="9" fill="#ef4444" />
+    <text x="616" y="112" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">✕</text>
+
+    <rect
+      x="480"
+      y="126"
+      width="138"
+      height="44"
+      rx="7"
+      fill="var(--bg-card)"
+      fill-opacity="0.55"
+      stroke="var(--border-subtle)"
+      stroke-dasharray="3 3"
+    />
+    <text x="549" y="146" text-anchor="middle" class="sq-mono sq-muted sq-bold" font-size="12">S1</text>
+    <text x="549" y="162" text-anchor="middle" class="sq-muted" font-size="10.5">失联，无法投票</text>
+
+    <rect
+      x="480"
+      y="180"
+      width="138"
+      height="44"
+      rx="7"
+      fill="var(--bg-card)"
+      fill-opacity="0.55"
+      stroke="#ef4444"
+      stroke-opacity="0.45"
+      stroke-dasharray="3 3"
+    />
+    <text x="549" y="200" text-anchor="middle" class="sq-mono sq-red-text sq-bold" font-size="12">Master</text>
+    <text x="549" y="216" text-anchor="middle" class="sq-red-text" font-size="10.5">不可达</text>
+
+    <!-- Node B (ISOLATED SURVIVOR) -->
+    <rect
+      x="686"
+      y="92"
+      width="166"
+      height="146"
+      rx="10"
+      fill="var(--bg-subtle)"
+      stroke="var(--border-subtle)"
+      stroke-width="1.3"
+      stroke-dasharray="5 4"
+    />
+    <text x="698" y="112" class="sq-small sq-amber-text sq-bold">节点 B（孤立存活）</text>
+    <circle cx="836" cy="108" r="5" fill="#f59e0b" />
+
+    <rect x="700" y="126" width="138" height="44" rx="7" fill="var(--bg-card)" stroke="#f59e0b" stroke-width="1.5" />
+    <text x="769" y="146" text-anchor="middle" class="sq-mono sq-amber-text sq-bold" font-size="12">S2</text>
+    <text x="769" y="162" text-anchor="middle" class="sq-secondary" font-size="10.5">手握仅 1 票</text>
+
+    <rect
+      x="700"
+      y="180"
+      width="138"
+      height="44"
+      rx="7"
+      fill="var(--bg-card)"
+      stroke="var(--border-subtle)"
+      stroke-width="1.2"
+    />
+    <text x="769" y="200" text-anchor="middle" class="sq-mono sq-primary sq-bold" font-size="12">Replica-1</text>
+    <text x="769" y="216" text-anchor="middle" class="sq-muted" font-size="10.5">始终只读，干等</text>
+
+    <!-- Broken link between Node A and Node B -->
+    <line x1="634" y1="148" x2="684" y2="148" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="4 3" />
+    <circle cx="659" cy="148" r="10" fill="var(--bg-card)" stroke="#ef4444" stroke-width="1.6" />
+    <text x="659" y="152" text-anchor="middle" class="sq-red-text sq-bold" font-size="11">✕</text>
+
+    <rect x="524" y="248" width="270" height="24" rx="12" class="sq-red-pill" />
+    <text x="659" y="264" text-anchor="middle" class="sq-mono sq-small sq-red-text sq-bold">
+      仅剩 1 票 &lt; majority (2)，选举永远卡死
+    </text>
+
+    <!-- Bottom Verdict Right -->
+    <rect x="466" y="282" width="386" height="96" rx="10" class="sq-red-verdict" />
+    <text x="482" y="305" class="sq-primary" font-size="12">
+      ! 存活 1 ≥ quorum (1) → 虽触发 <tspan class="sq-mono sq-bold">+odown</tspan>
+    </text>
+    <text x="482" y="328" class="sq-red-text" font-size="12">
+      ✕ 得票 1 &lt; majority (2) → 无法选出 <tspan class="sq-mono sq-bold">Leader</tspan>
+    </text>
+    <text x="482" y="357" class="sq-red-text sq-bold" font-size="12.5">
+      结果：切主彻底瘫痪，故障一直卡死！
+    </text>
+  </g>
+</svg>
+
+<style>
+  .sentinel-quorum-svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  }
+  .sq-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .sq-panel-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    fill: var(--text-primary);
+  }
+  .sq-bold {
+    font-weight: 700;
+  }
+  .sq-small {
+    font-size: 11px;
+  }
+  .sq-primary {
+    fill: var(--text-primary);
+  }
+  .sq-secondary {
+    fill: var(--text-secondary);
+  }
+  .sq-muted {
+    fill: var(--text-muted);
+  }
+  .sq-green-header {
+    fill: rgba(16, 185, 129, 0.1);
+  }
+  .sq-red-header {
+    fill: rgba(239, 68, 68, 0.09);
+  }
+  .sq-down-zone {
+    fill: rgba(239, 68, 68, 0.05);
+  }
+  .sq-green-pill {
+    fill: rgba(16, 185, 129, 0.13);
+    stroke: rgba(16, 185, 129, 0.4);
+    stroke-width: 1;
+  }
+  .sq-red-pill {
+    fill: rgba(239, 68, 68, 0.12);
+    stroke: rgba(239, 68, 68, 0.35);
+    stroke-width: 1;
+  }
+  .sq-green-verdict {
+    fill: rgba(16, 185, 129, 0.09);
+    stroke: rgba(16, 185, 129, 0.38);
+    stroke-width: 1.2;
+  }
+  .sq-red-verdict {
+    fill: rgba(239, 68, 68, 0.09);
+    stroke: rgba(239, 68, 68, 0.38);
+    stroke-width: 1.2;
+  }
+  .sq-green-text {
+    fill: #047857;
+  }
+  .sq-red-text {
+    fill: #dc2626;
+  }
+  .sq-amber-text {
+    fill: #b45309;
+  }
+  .sq-indigo-text {
+    fill: #4338ca;
+  }
+  :global(.dark) .sq-green-header {
+    fill: rgba(52, 211, 153, 0.14);
+  }
+  :global(.dark) .sq-red-header {
+    fill: rgba(248, 113, 113, 0.14);
+  }
+  :global(.dark) .sq-down-zone {
+    fill: rgba(248, 113, 113, 0.08);
+  }
+  :global(.dark) .sq-green-pill {
+    fill: rgba(52, 211, 153, 0.15);
+    stroke: rgba(52, 211, 153, 0.42);
+  }
+  :global(.dark) .sq-red-pill {
+    fill: rgba(248, 113, 113, 0.16);
+    stroke: rgba(248, 113, 113, 0.42);
+  }
+  :global(.dark) .sq-green-verdict {
+    fill: rgba(52, 211, 153, 0.11);
+    stroke: rgba(52, 211, 153, 0.4);
+  }
+  :global(.dark) .sq-red-verdict {
+    fill: rgba(248, 113, 113, 0.11);
+    stroke: rgba(248, 113, 113, 0.4);
+  }
+  :global(.dark) .sq-green-text {
+    fill: #34d399;
+  }
+  :global(.dark) .sq-red-text {
+    fill: #fca5a5;
+  }
+  :global(.dark) .sq-amber-text {
+    fill: #fbbf24;
+  }
+  :global(.dark) .sq-indigo-text {
+    fill: #a5b4fc;
+  }
+</style>

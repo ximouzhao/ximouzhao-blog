@@ -412,36 +412,263 @@
   color: var(--text-muted);
 }
 
-/* Mermaid diagram card */
-.mermaid-card {
-  margin: 1.6em 0;
-  padding: 1.25rem;
-  border-radius: 0.85rem;
-  border: 1px solid var(--border-subtle);
-  background-color: var(--bg-card);
-  overflow-x: auto;
-  display: flex;
-  justify-content: center;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+/* Article Figure container (zero-JS <Figure> + standalone Mermaid figures) */
+.article-figure,
+.mermaid-figure {
+  margin: 1.75rem 0;
+  font-size: 14px;
+  line-height: 1.4;
+  letter-spacing: normal;
 }
 
-.mermaid-card svg {
+.article-figure-frame {
+  position: relative;
+  border-radius: 0.9rem;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-card);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  overflow: hidden;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.dark .article-figure-frame {
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+}
+
+.article-figure-frame[data-zoomable-figure="true"] {
+  cursor: zoom-in;
+}
+
+.article-figure-frame[data-zoomable-figure="true"]:hover,
+.mermaid-card[data-zoomable-mermaid="true"]:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border-subtle));
+  box-shadow: 0 6px 20px -6px rgba(79, 70, 229, 0.16);
+}
+
+.dark .article-figure-frame[data-zoomable-figure="true"]:hover,
+.dark .mermaid-card[data-zoomable-mermaid="true"]:hover {
+  box-shadow: 0 6px 22px -6px rgba(129, 140, 248, 0.22);
+}
+
+.article-figure-body {
+  width: 100%;
+  overflow-x: auto;
+  padding: 1.25rem;
+}
+
+.article-figure-frame[data-zoomable-figure="true"] .article-figure-body {
+  padding-top: 2.35rem;
+}
+
+.article-figure-body > p {
+  margin: 0;
+}
+
+.article-figure-body img {
+  display: block;
+  margin: 0 auto;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0.5rem;
   max-width: 100%;
   height: auto;
 }
 
-/* Lightbox modal */
+.article-figure-frame:not([data-zoomable-figure="true"]) img {
+  cursor: default;
+}
+
+.article-figure-body svg:not([data-figure-icon]) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+.article-figure-frame[data-zoomable-figure="true"] svg:not([data-figure-icon]) {
+  cursor: zoom-in;
+}
+
+.figure-zoom-badge {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.7rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border-subtle);
+  background-color: color-mix(in srgb, var(--bg-subtle) 85%, var(--bg-card));
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  opacity: 0.78;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 0.18s ease, color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.article-figure-frame[data-zoomable-figure="true"]:hover .figure-zoom-badge,
+.mermaid-card[data-zoomable-mermaid="true"]:hover .figure-zoom-badge {
+  opacity: 1;
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--border-subtle));
+  background-color: var(--accent-soft);
+}
+
+.article-figure-caption {
+  margin-top: 0.65rem;
+  padding: 0 0.5rem;
+  text-align: center;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.article-figure-number {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.article-figure-sep {
+  color: var(--text-muted);
+}
+
+/* Pre-hydration Mermaid placeholder to minimize CLS */
+.article-prose pre[data-language="mermaid"] {
+  margin: 1.6em 0;
+  min-height: 140px;
+  border-radius: 0.9rem;
+  border: 1px dashed var(--border-subtle);
+  background-color: var(--bg-subtle) !important;
+  color: var(--text-muted) !important;
+  font-size: 0.78rem;
+  padding: 1rem 1.25rem;
+  overflow: hidden;
+}
+
+.article-figure pre[data-language="mermaid"] {
+  margin: 0;
+  border: 0;
+  background-color: transparent !important;
+}
+
+/* Mermaid diagram card */
+.mermaid-card {
+  position: relative;
+  margin: 1.6em 0;
+  padding: 2.35rem 1.25rem 1.25rem;
+  border-radius: 0.9rem;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-card);
+  font-size: 14px;
+  line-height: 1.4;
+  letter-spacing: normal;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.article-prose .mermaid-card p,
+.lightbox-svg-body p {
+  margin: 0;
+}
+
+.mermaid-svg-host svg foreignObject,
+.lightbox-svg-body svg foreignObject {
+  overflow: visible;
+}
+
+.dark .mermaid-card {
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+}
+
+.mermaid-card[data-zoomable-mermaid="true"] {
+  cursor: zoom-in;
+}
+
+.mermaid-figure .mermaid-card {
+  margin: 0;
+}
+
+.mermaid-svg-host {
+  width: 100%;
+  overflow-x: auto;
+  display: flex;
+}
+
+.mermaid-card svg {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+  cursor: zoom-in;
+}
+
+/* Prevent double borders/margins/badges when Mermaid sits inside <Figure> */
+.article-figure .mermaid-card {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: inherit;
+}
+
+.article-figure .mermaid-card:hover {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.article-figure .mermaid-card .figure-zoom-badge {
+  display: none;
+}
+
+.article-figure-frame:not([data-zoomable-figure="true"]) .mermaid-card svg {
+  cursor: default;
+}
+
+@media (max-width: 640px) {
+  .article-figure-body {
+    padding: 1rem 0.75rem;
+  }
+
+  .article-figure-frame[data-zoomable-figure="true"] .article-figure-body {
+    padding-top: 2.25rem;
+  }
+
+  .mermaid-card {
+    padding: 2.25rem 0.75rem 1rem;
+  }
+
+  .article-figure .mermaid-card {
+    padding: 0;
+  }
+}
+
+/* Lightbox modal (Images + Zoomable SVGs) */
 #img-lightbox {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: rgba(9, 11, 18, 0.88);
+  background: rgba(9, 11, 18, 0.84);
   backdrop-filter: blur(8px);
   display: none;
   align-items: center;
   justify-content: center;
-  padding: 1.5rem;
+  padding: 1rem;
   cursor: zoom-out;
+}
+
+@media (min-width: 640px) {
+  #img-lightbox {
+    padding: 1.5rem;
+  }
 }
 
 #img-lightbox.open {
@@ -453,6 +680,92 @@
   max-height: 92vh;
   border-radius: 0.85rem;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+#img-lightbox[data-mode="svg"] #img-lightbox-target {
+  display: none;
+}
+
+.lightbox-svg-shell {
+  display: flex;
+  flex-direction: column;
+  width: fit-content;
+  min-width: min(94vw, 480px);
+  max-width: 94vw;
+  max-height: 90vh;
+  border-radius: 1rem;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  cursor: default;
+}
+
+.lightbox-svg-shell[hidden] {
+  display: none;
+}
+
+.lightbox-svg-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+  background-color: var(--bg-subtle);
+  flex-shrink: 0;
+}
+
+.lightbox-svg-caption {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lightbox-close-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 0.45rem;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  line-height: 1.2;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.lightbox-close-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+}
+
+.lightbox-svg-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  padding: 1.25rem;
+  font-size: 14px;
+  line-height: 1.4;
+  letter-spacing: normal;
+  background-color: var(--bg-card);
+  -webkit-overflow-scrolling: touch;
+}
+
+.lightbox-svg-body > svg {
+  margin: auto;
+  flex-shrink: 0;
+  display: block;
 }
 
 /* Pagefind dark theme overrides */

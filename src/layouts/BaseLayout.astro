@@ -80,8 +80,23 @@ const ogImage = image ? new URL(image, SITE.url).toString() : undefined;
     <Footer />
     <FloatingDock />
 
-    <div id="img-lightbox" role="dialog" aria-modal="true" aria-label="图片放大预览">
+    <div id="img-lightbox" role="dialog" aria-modal="true" aria-label="图片与图示放大预览">
       <img id="img-lightbox-target" src="" alt="" />
+      <div id="img-lightbox-svg-shell" class="lightbox-svg-shell" hidden>
+        <div class="lightbox-svg-header">
+          <span id="img-lightbox-caption" class="lightbox-svg-caption">图示放大预览</span>
+          <button
+            id="img-lightbox-close"
+            type="button"
+            class="lightbox-close-btn"
+            aria-label="关闭放大预览"
+          >
+            <span class="hidden sm:inline text-[11px] font-mono opacity-75">ESC</span>
+            <span aria-hidden="true">✕</span>
+          </button>
+        </div>
+        <div id="img-lightbox-svg-body" class="lightbox-svg-body"></div>
+      </div>
     </div>
 
     <script is:inline>

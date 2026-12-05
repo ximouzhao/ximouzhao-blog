@@ -1,6 +1,6 @@
 # Ximou Zhao’s Blog (Astro + ESA Pages)
 
-个人技术与理性思考博客，基于 **Astro 5 + Tailwind CSS v4 + React 19 Islands + MDX + Pagefind + Mermaid + KaTeX** 构建，托管于 **阿里云 ESA Pages**（全球边缘静态托管 + 边缘函数 + EdgeKV）。
+个人技术与理性思考博客，基于 **Astro 5 + Tailwind CSS v4 + React 19 Islands + MDX + Pagefind + Mermaid v11 + KaTeX** 构建，托管于 **阿里云 ESA Pages**（全球边缘静态托管 + 边缘函数 + EdgeKV）。
 
 ## 本地开发
 
@@ -12,24 +12,31 @@ npm run build        # 静态构建 + 生成 Pagefind 中文搜索索引
 npm run preview      # 预览生产静态产物（含全文搜索）
 ```
 
-## 写作与 MDX 读者友好组件库
+## 95 分技术写作流与视觉图解体系
 
 新建文章放在 `src/content/blog/<slug>.md` 或 `.mdx`，封面和配图放在 `public/images/posts/<slug>/`。
 
-仓库已内置 Antigravity 原生项目规范与写作 Skill：
-- `AGENTS.md`：项目架构、KaTeX 美元转义规范与构建约束。
-- `.agents/skills/write-blog-article/SKILL.md`：读者友好型技术写作流（事实硬门禁 + 认知负荷编排 + 组件选型矩阵 + 独立审稿清单）。
+仓库内置 Antigravity 原生项目规范与升级后的 **95 分写作 Skill**：
+- `AGENTS.md`：项目架构、Mermaid/SVG/KaTeX 渲染硬规则与构建约束。
+- `.agents/skills/write-blog-article/SKILL.md`：四阶段写作工作流——单主轴 ABT + 4 类体裁分流 + 70/20/10 非对称主峰 + Read → See → Play 全景图先行 + Show the Wire 物理证据 + 稀疏信号预算。
+- `.agents/skills/write-blog-article/review-checklist.md`：发布前 **8 条二元硬门禁**与工程验收清单。
 
-内置 MDX 交互与排版组件（`src/components/mdx/`）：
-- `TlDr.astro`：30 秒省流导读卡（核心结论、适用人群、直达章节，零 JS）
-- `StepWalkthrough.tsx`：可点击分步机制演练（加 `client:visible`，适合时序/故障/竞态拆解）
-- `CompareGrid.astro`：双列对照卡（常见误区 vs 真实机制 / 改前 vs 改后，零 JS）
-- `DeepDive.astro`：进阶深挖折叠块（渐进披露底层细节与源码，零 JS）
-- `Term.tsx`：行内术语浮层气泡（加 `client:visible`，桌面悬停 / 手机轻点）
-- `Tabs.tsx`：多角色/多语言标签切换（加 `client:visible`）
-- `Callout.astro`：提示/建议/注意/警告框（零 JS）
+### 图解与视觉渲染能力
+- **Mermaid v11 现代图解**：内置 `neo` 外观、浅/深主题自动切换、调优后的时序图与流程图间距；在纯 `.md` 的 ```` ```mermaid ```` 首行写 `%% title: 结论型图题` 即可自动生成图题。
+- **全局 SVG & 图片 Lightbox**：点击文章配图、Mermaid 图或 `<Figure zoomable>` 中的定制 SVG 均可在高对比弹层中放大查看（390px 移动端友好，支持 `Escape` 与点击遮罩关闭）。
+- **定制内联 SVG（`src/components/diagrams/`）**：零 JS `.astro` SVG 组件，使用站点 CSS 变量原生适配浅/深模式，适合内存/环形缓冲偏移、字节位图与故障域小多图。
 
-> 提示：写作与审稿阶段请将 Frontmatter 中的 `draft: true`，确认无误后改 `draft: false` 并 `git push origin main`，阿里云 ESA Pages 将自动构建并全球发布。
+### 内置 MDX 组件库（`src/components/mdx/`）
+- `Figure.astro`：零 JS 图题容器（`number`、`caption`、`zoomable` 默认 `true`），统一包裹 Mermaid、定制 SVG 与配图并接入 Lightbox 缩放
+- `TlDr.astro`：30 秒省流导读卡（零 JS；仅推荐用于实战选型/决策指南，机制深挖与硬核科普禁用剧透导读）
+- `CompareGrid.astro`：双列对照卡（零 JS）
+- `DeepDive.astro`：进阶深挖折叠块（零 JS；渐进披露源码推导与参考来源）
+- `Callout.astro`：提示/注意/警告框（零 JS；克制使用，全篇建议 ≤ 2–3 个）
+- `Tabs.tsx`：多场景/多语言标签切换（需 `client:visible`）
+- `Term.tsx`：行内术语浮层气泡（需 `client:visible`，桌面悬停 / 手机轻点）
+- `StepWalkthrough.tsx`：*(已废弃 — 请勿再用于替代时序图或状态机；跨时间交互与竞态请直接绘制静态 `sequenceDiagram` / `stateDiagram-v2` 或真交互参数沙盒)*
+
+> 提示：写作与审稿阶段请保持 Frontmatter 中的 `draft: true`，通过 8 条门禁与 `npm run check && npm run build` 验收后再改 `draft: false` 并 `git push origin main`，阿里云 ESA Pages 将自动构建并发布。
 
 ## 动态能力配置（`src/config.ts`）
 
