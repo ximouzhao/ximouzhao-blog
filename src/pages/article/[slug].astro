@@ -2,7 +2,9 @@
 import { render } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Comments from '@/components/Comments.astro';
+import SeriesNav from '@/components/SeriesNav.astro';
 import { SITE } from '@/config';
+import { findSeriesForSlug } from '@/data/series';
 import {
   estimateReadingTime,
   formatDate,
@@ -16,22 +18,26 @@ export async function getStaticPaths() {
   const posts = await getPublishedPosts();
   const categories = getCategoryCounts(posts);
   const tags = getTagCounts(posts);
-  return posts.map((post, index) => ({
-    params: { slug: getPostSlug(post) },
-    props: {
-      post,
-      prevPost: index < posts.length - 1 ? posts[index + 1] : null,
-      nextPost: index > 0 ? posts[index - 1] : null,
-      stats: {
-        posts: posts.length,
-        categories: categories.length,
-        tags: tags.length,
+  return posts.map((post, index) => {
+    const postSlug = getPostSlug(post);
+    return {
+      params: { slug: postSlug },
+      props: {
+        post,
+        prevPost: index < posts.length - 1 ? posts[index + 1] : null,
+        nextPost: index > 0 ? posts[index - 1] : null,
+        seriesInfo: findSeriesForSlug(postSlug, posts),
+        stats: {
+          posts: posts.length,
+          categories: categories.length,
+          tags: tags.length,
+        },
       },
-    },
-  }));
+    };
+  });
 }
 
-const { post, prevPost, nextPost, stats } = Astro.props;
+const { post, prevPost, nextPost, seriesInfo, stats } = Astro.props;
 const { Content, headings } = await render(post);
 const slug = getPostSlug(post);
 const { words, minutes } = estimateReadingTime(post.body);
@@ -142,6 +148,9 @@ const heroTagColors = [
         <!-- Hidden accessible title for Pagefind indexing -->
         <span class="sr-only">{post.data.title}</span>
 
+        <!-- Top Series Context & Collapsible Directory -->
+        {seriesInfo && <SeriesNav seriesInfo={seriesInfo} variant="top" />}
+
         <!-- Mobile Collapsible TOC -->
         {tocHeadings.length > 0 && (
           <details class="lg:hidden mb-7 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70 px-4 py-3 text-sm" data-pagefind-ignore>
@@ -165,32 +174,36 @@ const heroTagColors = [
           <Content />
         </div>
 
-        <!-- Prev / Next Navigation -->
-        <nav aria-label="相邻文章" class="mt-14 pt-8 border-t border-[var(--border-subtle)] grid grid-cols-1 sm:grid-cols-2 gap-4" data-pagefind-ignore>
-          {prevPost ? (
-            <a
-              href={`/article/${getPostSlug(prevPost)}`}
-              class="group rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/50 p-4 hover:border-[var(--accent)] hover:bg-[var(--bg-card)] transition-all"
-            >
-              <div class="text-xs text-[var(--text-muted)] mb-1">← 上一篇</div>
-              <div class="text-sm font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent)] line-clamp-2 transition-colors">
-                {prevPost.data.title}
-              </div>
-            </a>
-          ) : <div />}
+        <!-- Series Prev/Next Navigation (or site-wide date-sorted Prev/Next fallback) -->
+        {seriesInfo ? (
+          <SeriesNav seriesInfo={seriesInfo} variant="bottom" />
+        ) : (
+          <nav aria-label="相邻文章" class="mt-14 pt-8 border-t border-[var(--border-subtle)] grid grid-cols-1 sm:grid-cols-2 gap-4" data-pagefind-ignore>
+            {prevPost ? (
+              <a
+                href={`/article/${getPostSlug(prevPost)}`}
+                class="group rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/50 p-4 hover:border-[var(--accent)] hover:bg-[var(--bg-card)] transition-all"
+              >
+                <div class="text-xs text-[var(--text-muted)] mb-1">← 上一篇</div>
+                <div class="text-sm font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent)] line-clamp-2 transition-colors">
+                  {prevPost.data.title}
+                </div>
+              </a>
+            ) : <div />}
 
-          {nextPost && (
-            <a
-              href={`/article/${getPostSlug(nextPost)}`}
-              class="group rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/50 p-4 text-right hover:border-[var(--accent)] hover:bg-[var(--bg-card)] transition-all"
-            >
-              <div class="text-xs text-[var(--text-muted)] mb-1">下一篇 →</div>
-              <div class="text-sm font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent)] line-clamp-2 transition-colors">
-                {nextPost.data.title}
-              </div>
-            </a>
-          )}
-        </nav>
+            {nextPost && (
+              <a
+                href={`/article/${getPostSlug(nextPost)}`}
+                class="group rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/50 p-4 text-right hover:border-[var(--accent)] hover:bg-[var(--bg-card)] transition-all"
+              >
+                <div class="text-xs text-[var(--text-muted)] mb-1">下一篇 →</div>
+                <div class="text-sm font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent)] line-clamp-2 transition-colors">
+                  {nextPost.data.title}
+                </div>
+              </a>
+            )}
+          </nav>
+        )}
 
         <div data-pagefind-ignore>
           <Comments />

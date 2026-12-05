@@ -29,6 +29,9 @@ export default defineConfig({
   site: 'https://ximouzhao.com',
   output: 'static',
   trailingSlash: 'never',
+  redirects: {
+    '/article/redis-standalone-to-cluster': '/series/redis',
+  },
   integrations: [
     mdx(),
     react(),

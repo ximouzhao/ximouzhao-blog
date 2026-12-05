@@ -1,0 +1,338 @@
+---
+/**
+ * Zero-JS inline SVG diagram illustrating Redis's Reactor event loop:
+ * concurrent TCP clients -> OS epoll/kqueue multiplexing & optional Redis 6+ io-threads
+ * -> strictly single-threaded, lock-free RAM command execution lane (plus KEYS * blocking hazard).
+ * Uses site CSS variables for native light & dark theme legibility.
+ */
+---
+
+<svg
+  viewBox="0 0 920 494"
+  width="100%"
+  class="redis-event-loop-svg"
+  role="img"
+  aria-label="Redis Reactor 事件循环架构图：左侧并发 TCP 客户端经由中间 epoll 多路复用与可选 Redis 6+ io-threads 并行网络读写，汇入右侧唯一的单线程无锁内存命令执行车道；一旦 KEYS * 等慢命令占道，后续正常请求会被迫排队阻塞。"
+>
+  <defs>
+    <marker id="el-arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--text-muted)" />
+    </marker>
+    <marker id="el-arrow-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+    </marker>
+    <marker id="el-arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981" />
+    </marker>
+    <marker id="el-arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444" />
+    </marker>
+    <pattern
+      id="el-block-hatch"
+      width="8"
+      height="8"
+      patternUnits="userSpaceOnUse"
+      patternTransform="rotate(45)"
+    >
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#ef4444" stroke-opacity="0.16" stroke-width="2" />
+    </pattern>
+  </defs>
+
+  <!-- Outer card frame -->
+  <rect
+    x="1"
+    y="1"
+    width="918"
+    height="492"
+    rx="14"
+    fill="var(--bg-card)"
+    stroke="var(--border-subtle)"
+    stroke-width="1.2"
+  />
+
+  <!-- Header bar (stacked title + subtitle on left, status pill on right) -->
+  <text x="28" y="34" class="el-title" font-size="15.5">Redis Reactor 事件循环与单线程执行车道</text>
+  <text x="28" y="54" class="el-mono el-muted" font-size="11.2">
+    src/ae.c (Linux epoll / macOS kqueue) + 可选 Redis 6+ io-threads
+  </text>
+
+  <rect x="694" y="22" width="198" height="28" rx="14" class="el-indigo-pill" />
+  <text x="793" y="40" text-anchor="middle" class="el-indigo-text el-bold" font-size="11.5">
+    命令执行永远单线程 · 无锁
+  </text>
+
+  <!-- ================= COLUMN 1: CONCURRENT CLIENTS ================= -->
+  <text x="106" y="92" text-anchor="middle" class="el-bold el-muted" font-size="11.5">
+    并发 TCP 连接 (Client 1..N)
+  </text>
+
+  <!-- Client 1 -->
+  <rect x="28" y="104" width="156" height="46" rx="8" fill="var(--bg-subtle)" stroke="var(--border-subtle)" stroke-width="1.2" />
+  <text x="40" y="123" class="el-bold el-primary" font-size="11.5">Client 1</text>
+  <text x="40" y="141" class="el-mono el-secondary" font-size="10.5">GET user:1001</text>
+
+  <!-- Client 2 -->
+  <rect x="28" y="160" width="156" height="46" rx="8" fill="var(--bg-subtle)" stroke="var(--border-subtle)" stroke-width="1.2" />
+  <text x="40" y="179" class="el-bold el-primary" font-size="11.5">Client 2</text>
+  <text x="40" y="197" class="el-mono el-secondary" font-size="10.5">SET cart:42 1</text>
+
+  <!-- Client 3 (Poison pill: KEYS *) -->
+  <rect x="28" y="216" width="156" height="46" rx="8" class="el-red-card" stroke="#ef4444" stroke-opacity="0.65" stroke-width="1.4" />
+  <text x="40" y="235" class="el-bold el-red-text" font-size="11.5">Client 3</text>
+  <rect x="114" y="222" width="60" height="17" rx="8.5" class="el-red-pill" />
+  <text x="144" y="234" text-anchor="middle" class="el-bold el-red-text" font-size="9.5">慢命令!</text>
+  <text x="40" y="253" class="el-mono el-bold el-red-text" font-size="10.8">KEYS *</text>
+
+  <!-- Client N -->
+  <rect x="28" y="272" width="156" height="46" rx="8" fill="var(--bg-subtle)" stroke="var(--border-subtle)" stroke-width="1.2" />
+  <text x="40" y="291" class="el-bold el-primary" font-size="11.5">Client N</text>
+  <text x="40" y="309" class="el-mono el-secondary" font-size="10.5">INCR pv:home</text>
+
+  <text x="106" y="340" text-anchor="middle" class="el-muted" font-size="10.5">
+    仅就绪 socket 才触发事件
+  </text>
+
+  <!-- ================= COLUMN 2: MULTIPLEXER + IO THREADS ================= -->
+  <rect
+    x="228"
+    y="80"
+    width="250"
+    height="268"
+    rx="12"
+    fill="var(--bg-subtle)"
+    stroke="var(--border-subtle)"
+    stroke-width="1.2"
+  />
+  <text x="353" y="103" text-anchor="middle" class="el-bold el-primary" font-size="12.2">
+    I/O 多路复用与网络读写层
+  </text>
+
+  <!-- Box 2A: ae / epoll -->
+  <rect x="240" y="116" width="226" height="84" rx="9" fill="var(--bg-card)" stroke="var(--accent)" stroke-opacity="0.55" stroke-width="1.4" />
+  <text x="353" y="138" text-anchor="middle" class="el-bold el-indigo-text" font-size="11.6">
+    ae 事件循环 · epoll / kqueue
+  </text>
+  <text x="353" y="159" text-anchor="middle" class="el-secondary" font-size="11">
+    单线程通过内核事件表监听上万 fd
+  </text>
+  <text x="353" y="180" text-anchor="middle" class="el-muted" font-size="10.5">
+    无数据时休眠，只捞出活跃连接
+  </text>
+
+  <!-- Arrows: Clients -> Box 2A (placed after Column 2 outer rect so arrowheads render cleanly on top) -->
+  <path d="M 184 127 L 200 127 L 200 130 L 237 130" fill="none" stroke="var(--text-muted)" stroke-width="1.4" marker-end="url(#el-arrow-muted)" />
+  <path d="M 184 183 L 200 183 L 200 150 L 237 150" fill="none" stroke="var(--text-muted)" stroke-width="1.4" marker-end="url(#el-arrow-muted)" />
+  <path d="M 184 239 L 208 239 L 208 170 L 237 170" fill="none" stroke="#ef4444" stroke-width="1.7" marker-end="url(#el-arrow-red)" />
+  <path d="M 184 295 L 216 295 L 216 190 L 237 190" fill="none" stroke="var(--text-muted)" stroke-width="1.4" marker-end="url(#el-arrow-muted)" />
+
+  <!-- Connector 2A -> 2B -->
+  <line x1="353" y1="200" x2="353" y2="218" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#el-arrow-indigo)" />
+
+  <!-- Box 2B: Optional Redis 6+ io-threads -->
+  <rect
+    x="240"
+    y="222"
+    width="226"
+    height="112"
+    rx="9"
+    fill="var(--bg-card)"
+    stroke="#10b981"
+    stroke-opacity="0.65"
+    stroke-width="1.4"
+    stroke-dasharray="5 3"
+  />
+  <text x="353" y="242" text-anchor="middle" class="el-bold el-green-text" font-size="11.8">
+    可选：Redis 6+ io-threads
+  </text>
+  <text x="353" y="259" text-anchor="middle" class="el-mono el-muted" font-size="10">
+    默认关闭 (1) · 仅并行网络 I/O
+  </text>
+
+  <!-- 3 parallel IO worker pills -->
+  <rect x="250" y="270" width="64" height="24" rx="6" class="el-green-pill" />
+  <text x="282" y="286" text-anchor="middle" class="el-bold el-green-text" font-size="10">I/O 线程 1</text>
+
+  <rect x="321" y="270" width="64" height="24" rx="6" class="el-green-pill" />
+  <text x="353" y="286" text-anchor="middle" class="el-bold el-green-text" font-size="10">I/O 线程 2</text>
+
+  <rect x="392" y="270" width="64" height="24" rx="6" class="el-green-pill" />
+  <text x="424" y="286" text-anchor="middle" class="el-bold el-green-text" font-size="10">I/O 线程 3</text>
+
+  <text x="353" y="317" text-anchor="middle" class="el-green-text" font-size="10.5">
+    并行 socket 写出（可选读与解析）
+  </text>
+
+  <!-- Arrows: Column 2 <-> Column 3 -->
+  <line x1="478" y1="172" x2="548" y2="172" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#el-arrow-indigo)" />
+  <text x="516" y="162" text-anchor="middle" class="el-bold el-indigo-text" font-size="10.5">命令入队</text>
+  <text x="516" y="188" text-anchor="middle" class="el-muted" font-size="9.8">已解析完成</text>
+
+  <line x1="554" y1="290" x2="484" y2="290" stroke="#10b981" stroke-width="1.8" marker-end="url(#el-arrow-green)" />
+  <text x="516" y="280" text-anchor="middle" class="el-bold el-green-text" font-size="10.5">结果回写</text>
+  <text x="516" y="306" text-anchor="middle" class="el-muted" font-size="9.8">写回客户端</text>
+
+  <!-- ================= COLUMN 3: SINGLE-THREADED EXECUTION ENGINE ================= -->
+  <rect
+    x="554"
+    y="80"
+    width="338"
+    height="268"
+    rx="12"
+    class="el-engine-box"
+    stroke="var(--accent)"
+    stroke-width="1.8"
+  />
+  <text x="723" y="104" text-anchor="middle" class="el-bold el-indigo-text" font-size="13.2">
+    单线程命令执行引擎（主线程）
+  </text>
+  <text x="723" y="123" text-anchor="middle" class="el-secondary" font-size="10.8">
+    严格 FIFO 串行执行 · 零锁竞争 · 微秒级内存计算
+  </text>
+
+  <!-- Single Execution Lane Track -->
+  <rect x="570" y="138" width="306" height="92" rx="10" fill="var(--bg-card)" stroke="var(--border-subtle)" stroke-width="1.2" />
+  <text x="582" y="156" class="el-muted" font-size="10.5">唯一执行车道（同一时刻只执行 1 条命令）：</text>
+
+  <!-- Blocked waiting commands -->
+  <rect x="580" y="166" width="66" height="50" rx="7" class="el-amber-card" stroke="#f59e0b" stroke-opacity="0.65" stroke-width="1.2" />
+  <text x="613" y="186" text-anchor="middle" class="el-mono el-bold el-amber-text" font-size="10.8">INCR</text>
+  <text x="613" y="204" text-anchor="middle" class="el-amber-text" font-size="9.8">排队等待</text>
+
+  <rect x="654" y="166" width="66" height="50" rx="7" class="el-amber-card" stroke="#f59e0b" stroke-opacity="0.65" stroke-width="1.2" />
+  <text x="687" y="186" text-anchor="middle" class="el-mono el-bold el-amber-text" font-size="10.8">SET</text>
+  <text x="687" y="204" text-anchor="middle" class="el-amber-text" font-size="9.8">排队等待</text>
+
+  <!-- Poison pill KEYS * blocking the head of the lane -->
+  <rect x="728" y="166" width="136" height="50" rx="7" class="el-red-card" stroke="#ef4444" stroke-width="1.8" />
+  <rect x="728" y="166" width="136" height="50" rx="7" fill="url(#el-block-hatch)" />
+  <text x="796" y="186" text-anchor="middle" class="el-mono el-bold el-red-text" font-size="11.5">KEYS * (O(N))</text>
+  <text x="796" y="204" text-anchor="middle" class="el-bold el-red-text" font-size="10.2">占道卡死后续请求!</text>
+
+  <!-- Connector Lane -> RAM -->
+  <line x1="723" y1="230" x2="723" y2="246" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#el-arrow-indigo)" />
+
+  <!-- RAM Data Store -->
+  <rect x="570" y="250" width="306" height="84" rx="10" fill="var(--bg-card)" stroke="var(--border-subtle)" stroke-width="1.2" />
+  <text x="723" y="273" text-anchor="middle" class="el-bold el-primary" font-size="12.5">
+    纯内存键值空间（RAM ~100 ns）
+  </text>
+  <text x="723" y="294" text-anchor="middle" class="el-secondary" font-size="11">
+    哈希表 / 跳表 / 紧凑结构直接内存寻址
+  </text>
+  <text x="723" y="315" text-anchor="middle" class="el-green-text" font-size="10.8">
+    零磁盘寻道 · 零线程锁开销 · 单命令天然原子
+  </text>
+
+  <!-- ================= BOTTOM SUMMARY & RED-LINE STRIP ================= -->
+  <!-- Left Card: Why Fast -->
+  <g>
+    <rect x="28" y="368" width="424" height="104" rx="10" fill="var(--bg-subtle)" stroke="var(--border-subtle)" stroke-width="1.2" />
+    <rect x="28" y="368" width="5" height="104" rx="2.5" fill="var(--accent)" />
+    <text x="46" y="393" class="el-bold el-primary" font-size="12.5">为什么单线程仍能跑出 10 万级 QPS？</text>
+    <text x="46" y="416" class="el-secondary" font-size="11.2">• epoll 由内核通知活跃连接，避免万级线程空等</text>
+    <text x="46" y="437" class="el-secondary" font-size="11.2">• 纯内存微秒级读写，省去锁竞争与上下文切换</text>
+    <text x="46" y="458" class="el-indigo-text" font-size="11.2">• 网络打满时可用 io-threads 分担收发，执行层仍无锁</text>
+  </g>
+
+  <!-- Right Card: Red Line -->
+  <g>
+    <rect x="468" y="368" width="424" height="104" rx="10" fill="var(--bg-subtle)" stroke="#ef4444" stroke-opacity="0.45" stroke-width="1.2" />
+    <rect x="468" y="368" width="5" height="104" rx="2.5" fill="#ef4444" />
+    <text x="486" y="393" class="el-bold el-red-text" font-size="12.5">单线程的硬代价：绝不许慢命令上主车道</text>
+    <text x="486" y="416" class="el-secondary" font-size="11.2">• 1 条 KEYS * 或超大 HGETALL 占 200ms，全库停摆</text>
+    <text x="486" y="437" class="el-secondary" font-size="11.2">• 开启 io-threads 也救不了慢命令——执行车道仅 1 条</text>
+    <text x="486" y="458" class="el-red-text" font-size="11.2">• 线上护栏：SCAN 替代 KEYS，UNLINK 替代大 Key DEL</text>
+  </g>
+</svg>
+
+<style>
+  .redis-event-loop-svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  }
+  .el-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .el-title {
+    font-weight: 700;
+    fill: var(--text-primary);
+  }
+  .el-bold {
+    font-weight: 700;
+  }
+  .el-primary {
+    fill: var(--text-primary);
+  }
+  .el-secondary {
+    fill: var(--text-secondary);
+  }
+  .el-muted {
+    fill: var(--text-muted);
+  }
+  .el-indigo-pill {
+    fill: rgba(79, 70, 229, 0.1);
+    stroke: rgba(79, 70, 229, 0.35);
+    stroke-width: 1;
+  }
+  .el-engine-box {
+    fill: rgba(79, 70, 229, 0.06);
+  }
+  .el-green-pill {
+    fill: rgba(16, 185, 129, 0.13);
+  }
+  .el-red-card {
+    fill: rgba(239, 68, 68, 0.08);
+  }
+  .el-red-pill {
+    fill: rgba(239, 68, 68, 0.14);
+  }
+  .el-amber-card {
+    fill: rgba(245, 158, 11, 0.1);
+  }
+  .el-indigo-text {
+    fill: #4338ca;
+  }
+  .el-green-text {
+    fill: #047857;
+  }
+  .el-red-text {
+    fill: #dc2626;
+  }
+  .el-amber-text {
+    fill: #b45309;
+  }
+
+  :global(.dark) .el-indigo-pill {
+    fill: rgba(129, 140, 248, 0.16);
+    stroke: rgba(129, 140, 248, 0.42);
+  }
+  :global(.dark) .el-engine-box {
+    fill: rgba(129, 140, 248, 0.1);
+  }
+  :global(.dark) .el-green-pill {
+    fill: rgba(52, 211, 153, 0.16);
+  }
+  :global(.dark) .el-red-card {
+    fill: rgba(248, 113, 113, 0.12);
+  }
+  :global(.dark) .el-red-pill {
+    fill: rgba(248, 113, 113, 0.18);
+  }
+  :global(.dark) .el-amber-card {
+    fill: rgba(251, 191, 36, 0.13);
+  }
+  :global(.dark) .el-indigo-text {
+    fill: #a5b4fc;
+  }
+  :global(.dark) .el-green-text {
+    fill: #34d399;
+  }
+  :global(.dark) .el-red-text {
+    fill: #fca5a5;
+  }
+  :global(.dark) .el-amber-text {
+    fill: #fcd34d;
+  }
+</style>

@@ -1,0 +1,382 @@
+---
+import {
+  formatEpisodeNumber,
+  type EpisodeStatus,
+  type SeriesArticleInfo,
+} from '@/data/series';
+
+interface Props {
+  seriesInfo: SeriesArticleInfo;
+  variant?: 'top' | 'bottom';
+}
+
+const { seriesInfo, variant = 'top' } = Astro.props;
+const { series, phase, current, phases, prev, next, progress } = seriesInfo;
+
+const seriesHref = `/series/${series.id}`;
+const positionPercent =
+  progress.total > 0 ? Math.max(4, Math.round((current.order / progress.total) * 100)) : 0;
+
+function getStatusPillClass(status: EpisodeStatus): string {
+  if (status === 'published') {
+    return 'border-emerald-200/80 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300';
+  }
+  if (status === 'legacy') {
+    return 'border-amber-200/80 bg-amber-50 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300';
+  }
+  return 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-muted)]';
+}
+---
+
+{variant === 'top' ? (
+  <aside
+    aria-label="所属专栏导航"
+    data-pagefind-ignore
+    class="mb-7 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/55"
+  >
+    <div class="h-1 w-full bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-500" aria-hidden="true" />
+
+    <div class="px-4 py-3.5 sm:px-5 sm:py-4">
+      <!-- Top Header Row -->
+      <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div class="flex min-w-0 flex-wrap items-center gap-2">
+          <span class="inline-flex shrink-0 items-center gap-1 rounded-md bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-bold tracking-wide text-[var(--accent)]">
+            <svg
+              class="h-3 w-3"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+            </svg>
+            <span>专栏</span>
+          </span>
+
+          <a
+            href={seriesHref}
+            class="min-w-0 text-sm font-bold text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors"
+          >
+            {series.title}
+          </a>
+        </div>
+
+        <a
+          href={seriesHref}
+          class="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[var(--accent)] hover:underline"
+        >
+          <span>路线图</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <!-- Position & Phase Metadata Row -->
+      <div class="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-[var(--text-secondary)]">
+        <span class="font-mono font-semibold text-[var(--text-primary)] tabular-nums">
+          第 {current.order} / {progress.total} 篇
+        </span>
+        <span class="opacity-45" aria-hidden="true">·</span>
+        <span>Phase {phase.number}：{phase.shortTitle}</span>
+        <span
+          class:list={[
+            'inline-flex items-center rounded-md border px-1.5 py-0.5 text-[10.5px] font-semibold leading-none',
+            getStatusPillClass(current.status),
+          ]}
+        >
+          {current.statusLabel}
+        </span>
+      </div>
+
+      <!-- Slim Series Position Progress Track -->
+      <div
+        class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[var(--border-subtle)]/80"
+        role="progressbar"
+        aria-label={`当前阅读进度：第 ${current.order} 篇，共 ${progress.total} 篇`}
+        aria-valuenow={current.order}
+        aria-valuemin={1}
+        aria-valuemax={progress.total}
+      >
+        <div
+          class="h-full rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-500"
+          style={`width: ${positionPercent}%`}
+        />
+      </div>
+
+      <!-- Zero-JS Collapsible Full 13-Episode Directory -->
+      <details class="group mt-3 border-t border-[var(--border-subtle)]/80 pt-2.5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-2 py-0.5 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors [&::-webkit-details-marker]:hidden">
+          <span class="flex items-center gap-1.5">
+            <span>展开全部 {progress.total} 篇专栏目录</span>
+            <span class="font-normal text-[var(--text-muted)] tabular-nums">
+              （已上线 {progress.availableCount}/{progress.total}）
+            </span>
+          </span>
+          <svg
+            class="h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform duration-200 group-open:rotate-180"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </summary>
+
+        <div class="mt-3 space-y-4">
+          {phases.map((p) => (
+            <div>
+              <div class="mb-1.5 flex items-center justify-between gap-2 px-1">
+                <div class="text-[11px] font-bold tracking-wide text-[var(--text-muted)]">
+                  {p.title}
+                </div>
+                <span class="text-[10.5px] font-mono text-[var(--text-muted)] tabular-nums">
+                  {p.rangeLabel}
+                </span>
+              </div>
+
+              <ol class="space-y-1">
+                {p.episodes.map((ep) => {
+                  const isCurrent = ep.slug === current.slug;
+                  const epNum = formatEpisodeNumber(ep.order);
+
+                  if (isCurrent) {
+                    return (
+                      <li class="flex items-start justify-between gap-2 rounded-xl border border-[var(--accent)]/35 bg-[var(--accent-soft)] px-2.5 py-2 text-xs">
+                        <div class="flex min-w-0 items-start gap-2">
+                          <span class="mt-0.5 shrink-0 font-mono text-[11px] font-bold text-[var(--accent)] tabular-nums">
+                            {epNum}
+                          </span>
+                          <span class="min-w-0 font-semibold leading-snug text-[var(--accent)]">
+                            {ep.title}
+                          </span>
+                        </div>
+                        <span class="mt-0.5 shrink-0 rounded-md bg-[var(--accent)] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">
+                          当前
+                        </span>
+                      </li>
+                    );
+                  }
+
+                  if (ep.href) {
+                    return (
+                      <li>
+                        <a
+                          href={ep.href}
+                          class="group/item flex items-start justify-between gap-2 rounded-xl px-2.5 py-2 text-xs transition-colors hover:bg-[var(--bg-card)]"
+                        >
+                          <div class="flex min-w-0 items-start gap-2">
+                            <span class="mt-0.5 shrink-0 font-mono text-[11px] font-semibold text-[var(--text-muted)] group-hover/item:text-[var(--accent)] tabular-nums transition-colors">
+                              {epNum}
+                            </span>
+                            <span class="min-w-0 font-medium leading-snug text-[var(--text-primary)] group-hover/item:text-[var(--accent)] transition-colors">
+                              {ep.title}
+                            </span>
+                          </div>
+                          <span
+                            class:list={[
+                              'mt-0.5 shrink-0 rounded-md border px-1.5 py-0.5 text-[10px] font-medium leading-none',
+                              getStatusPillClass(ep.status),
+                            ]}
+                          >
+                            {ep.status === 'published' ? '新版' : '旧版待升级'}
+                          </span>
+                        </a>
+                      </li>
+                    );
+                  }
+
+                  return (
+                    <li
+                      aria-disabled="true"
+                      class="flex items-start justify-between gap-2 rounded-xl px-2.5 py-1.5 text-xs text-[var(--text-muted)]"
+                    >
+                      <div class="flex min-w-0 items-start gap-2 opacity-80">
+                        <span class="mt-0.5 shrink-0 font-mono text-[11px] tabular-nums">
+                          {epNum}
+                        </span>
+                        <span class="min-w-0 leading-snug">
+                          {ep.title}
+                        </span>
+                      </div>
+                      <span
+                        class:list={[
+                          'mt-0.5 shrink-0 rounded-md border px-1.5 py-0.5 text-[10px] font-medium leading-none',
+                          getStatusPillClass(ep.status),
+                        ]}
+                      >
+                        规划中
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          ))}
+
+          <div class="border-t border-[var(--border-subtle)]/80 pt-2.5 text-right">
+            <a
+              href={seriesHref}
+              class="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent)] hover:underline"
+            >
+              <span>前往《{series.title}》专栏总览页</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+      </details>
+    </div>
+  </aside>
+) : (
+  <nav
+    aria-label="专栏上下篇导航"
+    data-pagefind-ignore
+    class="mt-14 border-t border-[var(--border-subtle)] pt-8"
+  >
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+        <span class="rounded-md bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-bold text-[var(--accent)]">
+          专栏导航
+        </span>
+        <span class="font-semibold text-[var(--text-primary)]">{series.title}</span>
+        <span class="font-mono text-[var(--text-muted)] tabular-nums">
+          ({current.order}/{progress.total})
+        </span>
+      </div>
+      <a
+        href={seriesHref}
+        class="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent)] hover:underline"
+      >
+        <span>查看完整路线图</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <!-- Previous Episode in Series -->
+      {prev ? (
+        prev.href ? (
+          <a
+            href={prev.href}
+            class="group flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/50 p-4 transition-all hover:border-[var(--accent)] hover:bg-[var(--bg-card)]"
+          >
+            <div class="mb-1.5 flex flex-wrap items-center gap-1.5 text-xs text-[var(--text-muted)]">
+              <span>← 系列上一篇</span>
+              <span class="font-mono font-semibold tabular-nums">{formatEpisodeNumber(prev.order)}</span>
+              {prev.status === 'legacy' && (
+                <span
+                  class:list={[
+                    'rounded border px-1.5 py-0.5 text-[10px] font-medium leading-none',
+                    getStatusPillClass(prev.status),
+                  ]}
+                >
+                  旧版待升级
+                </span>
+              )}
+            </div>
+            <div class="text-sm font-semibold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent)] line-clamp-2 transition-colors">
+              {prev.title}
+            </div>
+          </a>
+        ) : (
+          <div class="flex flex-col justify-between rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-subtle)]/30 p-4">
+            <div>
+              <div class="mb-1.5 flex flex-wrap items-center gap-1.5 text-xs text-[var(--text-muted)]">
+                <span>← 上一篇（即将更新）</span>
+                <span class="rounded border border-[var(--border-subtle)] bg-[var(--bg-card)]/70 px-1.5 py-0.5 text-[10px] leading-none">
+                  规划中
+                </span>
+              </div>
+              <div class="text-sm font-medium leading-snug text-[var(--text-secondary)] line-clamp-2">
+                {formatEpisodeNumber(prev.order)} · {prev.title}
+              </div>
+            </div>
+            <a
+              href={seriesHref}
+              class="mt-2.5 inline-flex items-center gap-1 text-xs font-medium text-[var(--accent)] hover:underline"
+            >
+              <span>去专栏路线图看已上线文章</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        )
+      ) : (
+        <a
+          href={seriesHref}
+          class="group flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/40 p-4 transition-all hover:border-[var(--accent)] hover:bg-[var(--bg-card)]"
+        >
+          <div class="mb-1.5 text-xs text-[var(--text-muted)]">专栏开篇 · {formatEpisodeNumber(current.order)}</div>
+          <div class="text-sm font-semibold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
+            ← 返回《{series.title}》路线图
+          </div>
+        </a>
+      )}
+
+      <!-- Next Episode in Series -->
+      {next ? (
+        next.href ? (
+          <a
+            href={next.href}
+            class="group flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/50 p-4 sm:text-right transition-all hover:border-[var(--accent)] hover:bg-[var(--bg-card)]"
+          >
+            <div class="mb-1.5 flex flex-wrap items-center sm:justify-end gap-1.5 text-xs text-[var(--text-muted)]">
+              {next.status === 'legacy' && (
+                <span
+                  class:list={[
+                    'rounded border px-1.5 py-0.5 text-[10px] font-medium leading-none',
+                    getStatusPillClass(next.status),
+                  ]}
+                >
+                  旧版待升级
+                </span>
+              )}
+              <span class="font-mono font-semibold tabular-nums">{formatEpisodeNumber(next.order)}</span>
+              <span>系列下一篇 →</span>
+            </div>
+            <div class="text-sm font-semibold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent)] line-clamp-2 transition-colors">
+              {next.title}
+            </div>
+          </a>
+        ) : (
+          <div class="flex flex-col justify-between rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-subtle)]/30 p-4 sm:text-right">
+            <div>
+              <div class="mb-1.5 flex flex-wrap items-center sm:justify-end gap-1.5 text-xs text-[var(--text-muted)]">
+                <span class="rounded border border-[var(--border-subtle)] bg-[var(--bg-card)]/70 px-1.5 py-0.5 text-[10px] leading-none">
+                  规划中
+                </span>
+                <span>下一篇（即将更新）→</span>
+              </div>
+              <div class="text-sm font-medium leading-snug text-[var(--text-secondary)] line-clamp-2">
+                {formatEpisodeNumber(next.order)} · {next.title}
+              </div>
+            </div>
+            <div class="mt-2.5 sm:flex sm:justify-end">
+              <a
+                href={seriesHref}
+                class="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent)] hover:underline"
+              >
+                <span>查看专栏全部 {progress.total} 篇规划</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+        )
+      ) : (
+        <a
+          href={seriesHref}
+          class="group flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/40 p-4 sm:text-right transition-all hover:border-[var(--accent)] hover:bg-[var(--bg-card)]"
+        >
+          <div class="mb-1.5 text-xs text-[var(--text-muted)]">专栏收官 · {formatEpisodeNumber(current.order)}</div>
+          <div class="text-sm font-semibold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
+            回顾《{series.title}》全系列路线图 →
+          </div>
+        </a>
+      )}
+    </div>
+  </nav>
+)}

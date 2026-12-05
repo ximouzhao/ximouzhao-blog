@@ -1,0 +1,177 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import {
+  formatEpisodeNumber,
+  getAllSeries,
+  getSeriesEpisodesWithStatus,
+  getSeriesPhasesWithEpisodes,
+  getSeriesProgress,
+} from '@/data/series';
+import { getPublishedPosts } from '@/utils/posts';
+
+const publishedPosts = await getPublishedPosts();
+const seriesCards = getAllSeries().map((series) => {
+  const episodes = getSeriesEpisodesWithStatus(series.id, publishedPosts);
+  const phases = getSeriesPhasesWithEpisodes(series, episodes);
+  const progress = getSeriesProgress(episodes);
+  const firstStartEpisode =
+    episodes.find((ep) => ep.status === 'published') ??
+    episodes.find((ep) => ep.href !== null) ??
+    null;
+
+  return {
+    series,
+    phases,
+    progress,
+    firstStartEpisode,
+  };
+});
+
+const totalEpisodes = seriesCards.reduce((sum, item) => sum + item.progress.total, 0);
+const totalAvailable = seriesCards.reduce((sum, item) => sum + item.progress.availableCount, 0);
+---
+
+<BaseLayout
+  title="专栏"
+  description="体系化、循序渐进的深度技术专栏，按阶段串联底层原理、高可用架构与生产实战防线。"
+>
+  <div class="mx-auto max-w-5xl px-4 sm:px-6 pt-8 sm:pt-10 pb-8">
+    <!-- Aurora Header Banner -->
+    <section class="hero-aurora mb-8 rounded-2xl border border-[var(--border-subtle)] p-6 sm:p-8 shadow-sm">
+      <div class="pointer-events-none absolute inset-0 bg-dot-grid opacity-45" aria-hidden="true"></div>
+      <div class="relative z-10 max-w-3xl space-y-3">
+        <div class="inline-flex items-center gap-2 rounded-full border border-indigo-500/20 bg-[var(--bg-card)]/85 px-3 py-1 text-xs font-semibold text-[var(--accent)] shadow-2xs">
+          <span>SERIES · 体系化技术专栏</span>
+        </div>
+
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
+          <span class="bg-gradient-to-r from-slate-900 via-indigo-700 to-blue-600 dark:from-white dark:via-indigo-300 dark:to-sky-400 bg-clip-text text-transparent">
+            深度技术专栏
+          </span>
+        </h1>
+
+        <p class="text-sm sm:text-[15px] leading-relaxed text-[var(--text-secondary)]">
+          把零散踩坑拢成循序渐进的知识阶梯：每篇只回答一个核心问题、拆透底层物理机制，串联出完整的系统心智。当前共 {seriesCards.length} 个专栏，已上线 {totalAvailable} / {totalEpisodes} 篇。
+        </p>
+      </div>
+    </section>
+
+    <!-- Series List -->
+    <div class="space-y-6">
+      {seriesCards.map(({ series, phases, progress, firstStartEpisode }) => (
+        <article class="group overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] shadow-sm transition-all duration-200 hover:border-indigo-500/45 hover:shadow-md">
+          <div class="h-1.5 w-full bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600" aria-hidden="true" />
+
+          <div class="p-6 sm:p-8">
+            <!-- Badges & Progress Header -->
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center rounded-md bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]">
+                  {series.badge}
+                </span>
+                <span class="inline-flex items-center gap-1.5 rounded-md border border-emerald-200/80 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300 tabular-nums">
+                  <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                  <span>已上线 {progress.availableCount} / {progress.total} 篇</span>
+                </span>
+              </div>
+
+              <span class="text-xs font-mono text-[var(--text-muted)] tabular-nums">
+                {phases.length} 个阶段 · {progress.availablePercent}%
+              </span>
+            </div>
+
+            <!-- Title & Description -->
+            <div class="mt-4">
+              <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--text-primary)]">
+                <a
+                  href={`/series/${series.id}`}
+                  class="hover:text-[var(--accent)] transition-colors"
+                >
+                  {series.title}
+                </a>
+              </h2>
+              <p class="mt-2.5 text-sm sm:text-[15px] leading-relaxed text-[var(--text-secondary)]">
+                {series.description}
+              </p>
+            </div>
+
+            <!-- Progress Track -->
+            <div class="mt-5">
+              <div
+                class="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]"
+                role="progressbar"
+                aria-label={`${series.title} 上线进度：${progress.availableCount} / ${progress.total} 篇`}
+                aria-valuenow={progress.availableCount}
+                aria-valuemin={0}
+                aria-valuemax={progress.total}
+              >
+                <div
+                  class="h-full rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-500"
+                  style={`width: ${Math.max(4, progress.availablePercent)}%`}
+                />
+              </div>
+
+              <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--text-muted)] tabular-nums">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                  <span>新版已发布 {progress.publishedCount} 篇</span>
+                </span>
+                {progress.legacyCount > 0 && (
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="h-2 w-2 rounded-full bg-amber-500" aria-hidden="true"></span>
+                    <span>旧版待升级 {progress.legacyCount} 篇</span>
+                  </span>
+                )}
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="h-2 w-2 rounded-full bg-slate-400 dark:bg-slate-600" aria-hidden="true"></span>
+                  <span>规划中 {progress.plannedCount} 篇</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Phase Summary Cards -->
+            <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {phases.map((phase) => (
+                <a
+                  href={`/series/${series.id}#phase-${phase.number}`}
+                  class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/55 p-3.5 transition-colors hover:border-[var(--accent)]/50 hover:bg-[var(--bg-subtle)]"
+                >
+                  <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-[var(--text-muted)] tabular-nums">
+                    <span class="font-bold text-[var(--accent)]">PHASE 0{phase.number}</span>
+                    <span>{phase.rangeLabel}</span>
+                  </div>
+                  <div class="mt-1.5 text-sm font-bold text-[var(--text-primary)]">
+                    {phase.shortTitle}
+                  </div>
+                  <div class="mt-1 text-xs text-[var(--text-muted)] tabular-nums">
+                    已上线 {phase.availableCount} / {phase.totalCount} 篇
+                  </div>
+                </a>
+              ))}
+            </div>
+
+            <!-- Action Row -->
+            <div class="mt-6 flex flex-wrap items-center gap-3 pt-5 border-t border-[var(--border-subtle)]/80">
+              <a
+                href={`/series/${series.id}`}
+                class="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-sm shadow-indigo-500/25 hover:brightness-110 transition-all"
+              >
+                <span>查看完整路线图</span>
+                <span aria-hidden="true">→</span>
+              </a>
+
+              {firstStartEpisode?.href && (
+                <a
+                  href={firstStartEpisode.href}
+                  class="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/60 px-4 py-2.5 text-xs sm:text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+                >
+                  <span>从 {formatEpisodeNumber(firstStartEpisode.order)} 开始阅读</span>
+                </a>
+              )}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

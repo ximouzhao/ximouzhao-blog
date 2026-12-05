@@ -4,6 +4,7 @@ import { SITE } from '@/config';
 const pathname = Astro.url.pathname;
 const navItems = [
   { href: '/', label: '首页' },
+  { href: '/series', label: '专栏' },
   { href: '/archive', label: '归档' },
   { href: '/category', label: '分类' },
   { href: '/tag', label: '标签' },
@@ -33,7 +34,7 @@ const isActive = (href: string) => {
           <a
             href={item.href}
             class:list={[
-              'px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
+              'whitespace-nowrap px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
               isActive(item.href)
                 ? 'bg-[var(--accent-soft)] text-[var(--accent)] font-semibold'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]',
