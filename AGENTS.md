@@ -29,7 +29,8 @@ npm run preview  # 预览构建产物（可测 Pagefind 搜索）
   - `StepWalkthrough.tsx` — **已废弃（Legacy，严禁用于替代时序图或状态机）**：禁止用“点一次露一步”的文字轮播替代静态全景 `sequenceDiagram` / `stateDiagram-v2`；真交互仅限可调参数沙盒或常驻画布高亮
 - `src/config.ts`：站点信息、Giscus 评论、Umami 统计、`/api/views` 开关。
 - `edge/index.js` + `esa.jsonc`：阿里云 ESA Pages 边缘函数（`edgeFunctionFirst: ["/api/*"]`），挂载 EdgeKV 命名空间 `blog_views` 提供 `/api/views` 与 `/api/health`。
-- `.agents/skills/write-blog-article/`：95 分技术写作与图解工作流 Skill（`SKILL.md` + `review-checklist.md` 8 条发布前二元硬门禁）。
+- `.agents/skills/plan-blog-series/`：跨领域专栏与系列规划 Skill（存量盘点 → 前置依赖 DAG 拆篇 → 一问一文预算 → URL 无损迁移 → 原创与零幻觉底线）。
+- `.agents/skills/write-blog-article/`：95 分跨领域写作与图解工作流 Skill（`SKILL.md` + `domain-packs.md` 覆盖系统底层/LeetCode/职场英语/理性评测 + `review-checklist.md` 8 条发布前二元硬门禁）。
 
 ## 视觉渲染能力与写作硬规范
 
@@ -45,5 +46,7 @@ npm run preview  # 预览构建产物（可测 Pagefind 搜索）
    - 不要在引用块内写成 `> 💡 ### 标题`（请用 `> ### 💡 标题` 或 `<Callout title="...">`）。
    - 分隔线 `---` 上方务必留空行，防止被解析为 Setext H2。
    - React Island 组件（`Tabs` / `Term`）在 `.mdx` 中必须加 `client:visible`；Astro 零 JS 组件（`Figure` / `TlDr` / `CompareGrid` / `DeepDive` / `Callout` / `diagrams/*.astro`）无需 client 指令。
-5. **写文章与改稿工作流**：凡撰写新文章或重写现有文章，**必须先读取并严格执行** `.agents/skills/write-blog-article/SKILL.md`（单主轴 ABT、4 类体裁分流、70/20/10 非对称主峰、Read → See → Play 静态全景图先行、Show the Wire 物理证据、信号预算），并在发布前逐条通过 `.agents/skills/write-blog-article/review-checklist.md` 的 **8 条二元硬门禁**。
+5. **专栏规划与写作工作流**：
+   - 开新专栏或整理成体系的多篇内容时，先读取 `.agents/skills/plan-blog-series/SKILL.md` 产出依赖 DAG 与逐篇规格卡。
+   - 撰写或重写单篇文章时，**必须先读取并严格执行** `.agents/skills/write-blog-article/SKILL.md`（跨领域题材同步读取 `domain-packs.md`），并在发布前逐条通过 `.agents/skills/write-blog-article/review-checklist.md` 的 **8 条二元硬门禁**与独立事实核查。
 6. **发布前验证**：提交前务必运行 `npm run check && npm run build`，确认 0 TypeScript 错误、0 KaTeX 报错，在桌面与 390px 移动端的浅/深模式抽检图解与 Lightbox；若改动 `edge/index.js`，需额外通过 `node --check edge/index.js`。
