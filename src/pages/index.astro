@@ -1,0 +1,84 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PostCard from '@/components/PostCard.astro';
+import { SITE } from '@/config';
+import { getCategoryCounts, getPublishedPosts, getTagCounts } from '@/utils/posts';
+
+const posts = await getPublishedPosts();
+const categories = getCategoryCounts(posts);
+const tags = getTagCounts(posts);
+---
+
+<BaseLayout>
+  <div class="mx-auto max-w-5xl px-4 sm:px-6 pt-8 sm:pt-12">
+    <!-- Author / Intro Banner -->
+    <section class="mb-10 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 sm:p-8 shadow-xs">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+        <div class="space-y-2.5 max-w-2xl">
+          <div class="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)]">
+            <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+            <span>{SITE.author} · {SITE.subtitle}</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
+            {SITE.title}
+          </h1>
+          <p class="text-sm sm:text-[15px] leading-relaxed text-[var(--text-secondary)]">
+            {SITE.description}
+          </p>
+        </div>
+
+        <div class="flex items-center gap-5 sm:gap-6 shrink-0 border-t sm:border-t-0 sm:border-l border-[var(--border-subtle)] pt-4 sm:pt-0 sm:pl-6 tabular-nums">
+          <a href="/archive" class="text-center group">
+            <div class="text-xl font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">{posts.length}</div>
+            <div class="text-xs text-[var(--text-muted)]">文章</div>
+          </a>
+          <a href="/category" class="text-center group">
+            <div class="text-xl font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">{categories.length}</div>
+            <div class="text-xs text-[var(--text-muted)]">分类</div>
+          </a>
+          <a href="/tag" class="text-center group">
+            <div class="text-xl font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">{tags.length}</div>
+            <div class="text-xs text-[var(--text-muted)]">标签</div>
+          </a>
+        </div>
+      </div>
+
+      <!-- Quick Category Filter Bar -->
+      <div class="mt-6 flex flex-wrap items-center gap-2 border-t border-[var(--border-subtle)] pt-4">
+        <span class="text-xs font-medium text-[var(--text-muted)] mr-1">分类：</span>
+        <a
+          href="/"
+          class="rounded-lg bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--accent)]"
+        >
+          全部 ({posts.length})
+        </a>
+        {categories.map((cat) => (
+          <a
+            href={`/category/${encodeURIComponent(cat.name)}`}
+            class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/60 px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+          >
+            {cat.name} ({cat.count})
+          </a>
+        ))}
+        <a
+          href="/search"
+          class="ml-auto hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/50 px-2.5 py-1 text-xs text-[var(--text-muted)] hover:border-[var(--accent)] hover:text-[var(--text-primary)] transition-colors"
+        >
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <span>站内搜索</span>
+          <kbd class="rounded border border-[var(--border-subtle)] bg-[var(--bg-card)] px-1 text-[10px]">⌘K</kbd>
+        </a>
+      </div>
+    </section>
+
+    <!-- Posts Feed -->
+    <section aria-label="最新文章" class="space-y-5">
+      {posts.map((post) => (
+        <PostCard post={post} />
+      ))}
+    </section>
+  </div>
+</BaseLayout>

@@ -1,0 +1,59 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="搜索" description="全站中文文章搜索">
+  <div class="mx-auto max-w-3xl px-4 sm:px-6 pt-10">
+    <header class="mb-8">
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">站内搜索</h1>
+      <p class="mt-2 text-sm text-[var(--text-secondary)]">基于 Pagefind 纯静态中文索引，本地毫秒级检索正文、标题与代码块。</p>
+    </header>
+
+    <div
+      id="pagefind-search"
+      class="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 sm:p-6 shadow-xs"
+    >
+      <p id="search-fallback" class="text-sm text-[var(--text-muted)]">正在加载搜索索引…</p>
+    </div>
+  </div>
+
+  <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+  <script is:inline>
+    (function () {
+      const container = document.getElementById('pagefind-search');
+      const fallback = document.getElementById('search-fallback');
+      const script = document.createElement('script');
+      script.src = '/pagefind/pagefind-ui.js';
+      script.onload = function () {
+        if (fallback) fallback.remove();
+        if (window.PagefindUI && container) {
+          new window.PagefindUI({
+            element: '#pagefind-search',
+            showSubResults: true,
+            showImages: false,
+            resetStyles: false,
+            translations: {
+              placeholder: '输入关键词搜索，例如：Redis、Kubernetes、DDD、美白精华…',
+              zero_results: '未找到与 “[SEARCH_TERM]” 相关的文章',
+              many_results: '找到 [COUNT] 篇相关文章',
+              one_result: '找到 1 篇相关文章',
+              searching: '正在搜索 “[SEARCH_TERM]”…',
+              clear_search: '清空',
+              load_more: '加载更多结果',
+            },
+          });
+          setTimeout(() => {
+            const input = container.querySelector('input');
+            if (input) input.focus();
+          }, 50);
+        }
+      };
+      script.onerror = function () {
+        if (fallback) {
+          fallback.textContent = '搜索索引仅在生产构建（npm run build）后生成，本地 dev 模式请先运行 npm run build && npm run preview。';
+        }
+      };
+      document.head.appendChild(script);
+    })();
+  </script>
+</BaseLayout>

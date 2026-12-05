@@ -1,0 +1,352 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Comments from '@/components/Comments.astro';
+import { SITE } from '@/config';
+import { estimateReadingTime, formatDate, getPostSlug, getPublishedPosts } from '@/utils/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post, index) => ({
+    params: { slug: getPostSlug(post) },
+    props: {
+      post,
+      prevPost: index < posts.length - 1 ? posts[index + 1] : null,
+      nextPost: index > 0 ? posts[index - 1] : null,
+    },
+  }));
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+const { Content, headings } = await render(post);
+const slug = getPostSlug(post);
+const { words, minutes } = estimateReadingTime(post.body);
+const dateStr = formatDate(post.data.date);
+const updatedStr = post.data.updated ? formatDate(post.data.updated) : null;
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.summary || SITE.description}
+  image={post.data.cover}
+  article={true}
+  publishedTime={post.data.date.toISOString()}
+>
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 pt-8 sm:pt-10">
+    <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_240px] xl:gap-10 items-start">
+      <!-- Main Article Column -->
+      <article
+        data-pagefind-body
+        class="min-w-0 max-w-3xl mx-auto xl:mx-0 w-full"
+      >
+        <!-- Breadcrumb -->
+        <nav aria-label="面包屑" class="mb-5 flex items-center gap-2 text-xs text-[var(--text-muted)]" data-pagefind-ignore>
+          <a href="/" class="hover:text-[var(--accent)] transition-colors">首页</a>
+          <span>/</span>
+          <a href={`/category/${encodeURIComponent(post.data.category)}`} class="hover:text-[var(--accent)] transition-colors">
+            {post.data.category}
+          </a>
+        </nav>
+
+        <!-- Cover Image -->
+        {post.data.cover && (
+          <div class="mb-7 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] shadow-xs">
+            <img
+              src={post.data.cover}
+              alt={post.data.title}
+              class="w-full h-auto max-h-[360px] object-cover"
+            />
+          </div>
+        )}
+
+        <!-- Title & Meta -->
+        <header class="mb-8 pb-6 border-b border-[var(--border-subtle)]">
+          <h1 class="text-2xl sm:text-[32px] font-extrabold leading-tight tracking-tight text-[var(--text-primary)]">
+            {post.data.title}
+          </h1>
+
+          <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs sm:text-sm text-[var(--text-muted)] tabular-nums">
+            <span class="inline-flex items-center gap-1.5">
+              <time datetime={post.data.date.toISOString()}>发布于 {dateStr}</time>
+            </span>
+            {updatedStr && updatedStr !== dateStr && (
+              <>
+                <span>·</span>
+                <span>更新于 {updatedStr}</span>
+              </>
+            )}
+            <span>·</span>
+            <a
+              href={`/category/${encodeURIComponent(post.data.category)}`}
+              class="rounded-md bg-[var(--accent-soft)] px-2 py-0.5 text-xs font-semibold text-[var(--accent)]"
+            >
+              {post.data.category}
+            </a>
+            <span>·</span>
+            <span>约 {words} 字 · {minutes} 分钟</span>
+            {SITE.viewsApi.enabled && (
+              <>
+                <span>·</span>
+                <span id="post-views" data-slug={slug} data-endpoint={SITE.viewsApi.endpoint}>阅读 --</span>
+              </>
+            )}
+          </div>
+
+          {post.data.tags.length > 0 && (
+            <div class="mt-4 flex flex-wrap gap-1.5" data-pagefind-ignore>
+              {post.data.tags.map((tag) => (
+                <a
+                  href={`/tag/${encodeURIComponent(tag)}`}
+                  class="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70 px-2.5 py-0.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+                >
+                  #{tag}
+                </a>
+              ))}
+            </div>
+          )}
+        </header>
+
+        <!-- Mobile Collapsible TOC -->
+        {tocHeadings.length > 0 && (
+          <details class="xl:hidden mb-8 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-3 text-sm" data-pagefind-ignore>
+            <summary class="cursor-pointer font-semibold text-[var(--text-primary)]">
+              文章目录 ({tocHeadings.length})
+            </summary>
+            <ul class="mt-3 space-y-1.5 border-t border-[var(--border-subtle)] pt-3 text-xs">
+              {tocHeadings.map((h) => (
+                <li class={h.depth === 3 ? 'pl-4' : ''}>
+                  <a href={`#${h.slug}`} class="block py-0.5 text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors">
+                    {h.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+
+        <!-- Prose Content -->
+        <div id="article-content" class="article-prose prose dark:prose-invert max-w-none">
+          <Content />
+        </div>
+
+        <!-- Prev / Next Navigation -->
+        <nav aria-label="相邻文章" class="mt-14 pt-8 border-t border-[var(--border-subtle)] grid grid-cols-1 sm:grid-cols-2 gap-4" data-pagefind-ignore>
+          {prevPost ? (
+            <a
+              href={`/article/${getPostSlug(prevPost)}`}
+              class="group rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 hover:border-[var(--accent)] transition-colors"
+            >
+              <div class="text-xs text-[var(--text-muted)] mb-1">← 上一篇</div>
+              <div class="text-sm font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent)] line-clamp-2 transition-colors">
+                {prevPost.data.title}
+              </div>
+            </a>
+          ) : <div />}
+
+          {nextPost && (
+            <a
+              href={`/article/${getPostSlug(nextPost)}`}
+              class="group rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 text-right hover:border-[var(--accent)] transition-colors"
+            >
+              <div class="text-xs text-[var(--text-muted)] mb-1">下一篇 →</div>
+              <div class="text-sm font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent)] line-clamp-2 transition-colors">
+                {nextPost.data.title}
+              </div>
+            </a>
+          )}
+        </nav>
+
+        <div data-pagefind-ignore>
+          <Comments />
+        </div>
+      </article>
+
+      <!-- Desktop Sticky TOC Sidebar -->
+      {tocHeadings.length > 0 && (
+        <aside class="hidden xl:block sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2" aria-label="文章目录">
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mb-3">
+            目录
+          </div>
+          <ul id="desktop-toc" class="space-y-1.5 border-l border-[var(--border-subtle)] text-[13px] leading-snug">
+            {tocHeadings.map((h) => (
+              <li>
+                <a
+                  href={`#${h.slug}`}
+                  data-toc-link={h.slug}
+                  class:list={[
+                    'block border-l-2 border-transparent -ml-px py-1 transition-colors text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                    h.depth === 3 ? 'pl-6 text-xs' : 'pl-3.5',
+                  ]}
+                >
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
+    </div>
+  </div>
+
+  <!-- Article Enhancements: Copy button, Responsive tables, Lightbox, Scroll-spy TOC, Views API -->
+  <script is:inline>
+    (function () {
+      const root = document.getElementById('article-content');
+      if (!root) return;
+
+      // 1. Wrap tables for clean mobile horizontal scrolling
+      root.querySelectorAll('table').forEach((table) => {
+        if (table.parentElement?.classList.contains('table-scroll')) return;
+        const wrap = document.createElement('div');
+        wrap.className = 'table-scroll';
+        table.parentNode.insertBefore(wrap, table);
+        wrap.appendChild(table);
+      });
+
+      // 2. Enhance non-mermaid code blocks with language badge + copy button
+      root.querySelectorAll('pre.astro-code').forEach((pre) => {
+        const lang = pre.getAttribute('data-language') || 'text';
+        if (lang === 'mermaid') return;
+        if (pre.parentElement?.classList.contains('code-block-wrapper')) return;
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'code-block-wrapper';
+
+        const header = document.createElement('div');
+        header.className = 'code-block-header';
+
+        const langSpan = document.createElement('span');
+        langSpan.className = 'code-block-lang';
+        langSpan.textContent = lang;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'code-copy-btn';
+        btn.textContent = '复制';
+        btn.addEventListener('click', async () => {
+          const text = pre.querySelector('code')?.innerText || pre.innerText;
+          try {
+            await navigator.clipboard.writeText(text);
+            btn.textContent = '已复制 ✓';
+            setTimeout(() => (btn.textContent = '复制'), 1800);
+          } catch {
+            btn.textContent = '复制失败';
+            setTimeout(() => (btn.textContent = '复制'), 1800);
+          }
+        });
+
+        header.appendChild(langSpan);
+        header.appendChild(btn);
+        pre.parentNode.insertBefore(wrapper, pre);
+        wrapper.appendChild(header);
+        wrapper.appendChild(pre);
+      });
+
+      // 3. Click-to-zoom Image Lightbox
+      const lightbox = document.getElementById('img-lightbox');
+      const lightboxImg = document.getElementById('img-lightbox-target');
+      if (lightbox && lightboxImg) {
+        root.querySelectorAll('img').forEach((img) => {
+          img.addEventListener('click', () => {
+            lightboxImg.src = img.currentSrc || img.src;
+            lightboxImg.alt = img.alt || '';
+            lightbox.classList.add('open');
+          });
+        });
+        lightbox.addEventListener('click', () => lightbox.classList.remove('open'));
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') lightbox.classList.remove('open');
+        });
+      }
+
+      // 4. Desktop TOC Scroll-spy
+      const tocLinks = Array.from(document.querySelectorAll('[data-toc-link]'));
+      if (tocLinks.length > 0) {
+        const headingEls = tocLinks
+          .map((link) => document.getElementById(link.getAttribute('data-toc-link')))
+          .filter(Boolean);
+
+        const setActive = (id) => {
+          tocLinks.forEach((link) => {
+            const active = link.getAttribute('data-toc-link') === id;
+            link.style.borderLeftColor = active ? 'var(--accent)' : 'transparent';
+            link.style.color = active ? 'var(--accent)' : '';
+            link.style.fontWeight = active ? '600' : '';
+          });
+        };
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                setActive(entry.target.id);
+                break;
+              }
+            }
+          },
+          { rootMargin: '-80px 0px -70% 0px', threshold: 0 }
+        );
+        headingEls.forEach((el) => observer.observe(el));
+      }
+
+      // 5. Optional Edge KV views counter
+      const viewsEl = document.getElementById('post-views');
+      if (viewsEl) {
+        const slug = viewsEl.getAttribute('data-slug');
+        const ep = viewsEl.getAttribute('data-endpoint');
+        if (slug && ep) {
+          fetch(`${ep}?slug=${encodeURIComponent(slug)}`, { method: 'POST' })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((data) => {
+              if (data && typeof data.views === 'number') {
+                viewsEl.textContent = `阅读 ${data.views}`;
+              }
+            })
+            .catch(() => {});
+        }
+      }
+    })();
+  </script>
+
+  <!-- Lazy Mermaid renderer (only loads bundle when page actually has mermaid blocks) -->
+  <script>
+    async function renderMermaidBlocks() {
+      const blocks = Array.from(document.querySelectorAll('pre[data-language="mermaid"]'));
+      if (blocks.length === 0) return;
+
+      const { default: mermaid } = await import('mermaid');
+      const sources = blocks.map((pre) => {
+        const code = pre.querySelector('code')?.textContent || pre.textContent || '';
+        const card = document.createElement('div');
+        card.className = 'mermaid-card';
+        pre.replaceWith(card);
+        return { card, code };
+      });
+
+      const drawAll = async () => {
+        const isDark = document.documentElement.classList.contains('dark');
+        mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+        });
+        for (let i = 0; i < sources.length; i++) {
+          const { card, code } = sources[i];
+          try {
+            const { svg } = await mermaid.render(`mermaid-svg-${i}-${Date.now()}`, code);
+            card.innerHTML = svg;
+          } catch {
+            card.innerHTML = `<pre class="text-xs overflow-x-auto p-3">${code.replace(/</g, '&lt;')}</pre>`;
+          }
+        }
+      };
+
+      await drawAll();
+      window.addEventListener('theme-change', () => {
+        drawAll();
+      });
+    }
+    renderMermaidBlocks();
+  </script>
+</BaseLayout>

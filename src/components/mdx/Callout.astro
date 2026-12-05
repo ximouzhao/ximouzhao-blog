@@ -1,0 +1,25 @@
+---
+interface Props {
+  type?: 'note' | 'tip' | 'warning' | 'danger';
+  title?: string;
+}
+
+const { type = 'note', title } = Astro.props;
+
+const styles = {
+  note: { icon: '💡', border: 'border-blue-500/70', bg: 'bg-blue-500/8', defaultTitle: '说明' },
+  tip: { icon: '✅', border: 'border-emerald-500/70', bg: 'bg-emerald-500/8', defaultTitle: '建议' },
+  warning: { icon: '⚠️', border: 'border-amber-500/70', bg: 'bg-amber-500/8', defaultTitle: '注意' },
+  danger: { icon: '🚨', border: 'border-rose-500/70', bg: 'bg-rose-500/8', defaultTitle: '警告' },
+}[type];
+---
+
+<aside class={`my-6 rounded-xl border-l-4 ${styles.border} ${styles.bg} px-4 py-3.5 text-sm leading-relaxed`}>
+  <div class="mb-1 flex items-center gap-1.5 font-semibold text-[var(--text-primary)]">
+    <span>{styles.icon}</span>
+    <span>{title || styles.defaultTitle}</span>
+  </div>
+  <div class="text-[var(--text-secondary)] [&>p:first-child]:mt-0 [&>p:last-child]:mb-0">
+    <slot />
+  </div>
+</aside>

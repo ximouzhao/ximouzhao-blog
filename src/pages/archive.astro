@@ -1,0 +1,57 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { formatDate, getPostSlug, getPublishedPosts } from '@/utils/posts';
+
+const posts = await getPublishedPosts();
+const grouped = new Map<number, typeof posts>();
+for (const post of posts) {
+  const year = post.data.date.getFullYear();
+  if (!grouped.has(year)) grouped.set(year, []);
+  grouped.get(year)!.push(post);
+}
+const years = [...grouped.keys()].sort((a, b) => b - a);
+---
+
+<BaseLayout title="归档" description="按时间线浏览全部文章归档">
+  <div class="mx-auto max-w-3xl px-4 sm:px-6 pt-10">
+    <header class="mb-10">
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">文章归档</h1>
+      <p class="mt-2 text-sm text-[var(--text-secondary)]">共 {posts.length} 篇文章，按发布时间倒序排列。</p>
+    </header>
+
+    <div class="space-y-10">
+      {years.map((year) => {
+        const list = grouped.get(year)!;
+        return (
+          <section>
+            <div class="mb-4 flex items-baseline gap-2.5 border-b border-[var(--border-subtle)] pb-2">
+              <h2 class="text-xl font-bold text-[var(--text-primary)] tabular-nums">{year}</h2>
+              <span class="text-xs text-[var(--text-muted)]">{list.length} 篇</span>
+            </div>
+            <ul class="space-y-3">
+              {list.map((post) => (
+                <li class="group flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
+                  <time
+                    datetime={post.data.date.toISOString()}
+                    class="shrink-0 text-xs font-mono text-[var(--text-muted)] tabular-nums"
+                  >
+                    {formatDate(post.data.date)}
+                  </time>
+                  <a
+                    href={`/article/${getPostSlug(post)}`}
+                    class="text-[15px] font-medium text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors"
+                  >
+                    {post.data.title}
+                  </a>
+                  <span class="hidden sm:inline-block ml-auto shrink-0 rounded bg-[var(--bg-subtle)] px-2 py-0.5 text-[11px] text-[var(--text-muted)]">
+                    {post.data.category}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
+  </div>
+</BaseLayout>
