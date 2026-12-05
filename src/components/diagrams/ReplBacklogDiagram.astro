@@ -11,7 +11,7 @@
   width="100%"
   class="repl-backlog-svg"
   role="img"
-  aria-label="Redis repl_backlog_buffer 环形缓冲区字节偏移示意图：有效窗口为 9,801,424 到 10,850,000，Replica-A 命中窗口走 +CONTINUE 补 250 KB，Replica-B 滑出窗口触发 +FULLRESYNC"
+  aria-label="Redis repl_backlog_buffer 环形缓冲区字节偏移示意图：有效窗口为 9,801,425 到 10,850,000，Replica-A 命中窗口走 +CONTINUE 补 250 KB，Replica-B 滑出窗口触发 +FULLRESYNC"
 >
   <defs>
     <pattern
@@ -59,7 +59,7 @@
   <text x="336" y="77" text-anchor="middle" class="rb-mono rb-small rb-muted">
     repl_backlog_first_byte_offset
   </text>
-  <text x="336" y="94" text-anchor="middle" class="rb-mono rb-bold rb-primary" font-size="13">9,801,424</text>
+  <text x="336" y="94" text-anchor="middle" class="rb-mono rb-bold rb-primary" font-size="13">9,801,425</text>
   <line
     x1="336"
     y1="101"
@@ -77,7 +77,7 @@
   <line x1="788" y1="101" x2="788" y2="194" stroke="var(--accent)" stroke-width="2" />
   <circle cx="788" cy="120" r="4" fill="var(--accent)" />
 
-  <!-- Evicted / overwritten region (< 9,801,424) -->
+  <!-- Evicted / overwritten region (< 9,801,425) -->
   <rect
     x="36"
     y="120"
@@ -92,13 +92,13 @@
   />
   <rect x="36" y="120" width="300" height="66" rx="8" fill="url(#repl-evicted-hatch)" />
   <text x="186" y="148" text-anchor="middle" class="rb-bold rb-red-text" font-size="12.5">
-    已覆盖 / 失效区 (&lt; 9,801,424)
+    已覆盖 / 失效区 (&lt; 9,801,425)
   </text>
   <text x="186" y="168" text-anchor="middle" class="rb-small rb-muted">
     环形写满后，早期命令字节已被新写入顶出
   </text>
 
-  <!-- Active valid 1 MB window [9,801,424 .. 10,850,000] -->
+  <!-- Active valid 1 MB window [9,801,425 .. 10,850,000] -->
   <rect
     x="336"
     y="120"
@@ -118,7 +118,7 @@
 
   <!-- Main valid window label -->
   <text x="508" y="148" text-anchor="middle" class="rb-bold rb-indigo-text" font-size="12.5">
-    有效窗口 [9,801,424 .. 10,850,000]
+    有效窗口 [9,801,425 .. 10,850,000]
   </text>
   <text x="508" y="168" text-anchor="middle" class="rb-mono rb-small rb-secondary">
     repl_backlog_histlen = 1,048,576 B (1 MB)
@@ -165,7 +165,7 @@
     <text x="54" y="250" class="rb-bold rb-primary" font-size="13.5">Replica-B</text>
     <text x="140" y="250" class="rb-mono rb-small rb-red-text rb-bold">PSYNC replid 9200000</text>
     <text x="54" y="273" class="rb-secondary" font-size="12">
-      缺口 1,650,000 B，早于 9,801,424 已被覆盖
+      缺口 1,650,000 B，早于 9,801,425 已被覆盖
     </text>
     <rect x="54" y="286" width="336" height="25" rx="6" class="rb-red-pill" />
     <text x="64" y="303" class="rb-mono rb-small rb-red-text rb-bold">
