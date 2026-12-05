@@ -3,6 +3,7 @@ import '@/styles/global.css';
 import 'katex/dist/katex.min.css';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
+import FloatingDock from '@/components/FloatingDock.astro';
 import { SITE } from '@/config';
 
 interface Props {
@@ -70,19 +71,20 @@ const ogImage = image ? new URL(image, SITE.url).toString() : undefined;
       <script defer src={SITE.umami.scriptUrl} data-website-id={SITE.umami.websiteId} />
     )}
   </head>
-  <body class="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] selection:bg-blue-500/20">
+  <body class="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] selection:bg-indigo-500/20">
+    {article && <div id="reading-progress" aria-hidden="true" />}
     <Header />
     <main class="flex-1 w-full">
       <slot />
     </main>
     <Footer />
+    <FloatingDock />
 
     <div id="img-lightbox" role="dialog" aria-modal="true" aria-label="图片放大预览">
       <img id="img-lightbox-target" src="" alt="" />
     </div>
 
     <script is:inline>
-      // Global Cmd/Ctrl+K search shortcut
       document.addEventListener('keydown', (e) => {
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
           if (window.location.pathname !== '/search') {

@@ -216,9 +216,19 @@ const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
         const header = document.createElement('div');
         header.className = 'code-block-header';
 
+        const left = document.createElement('div');
+        left.className = 'code-header-left';
+
+        const dots = document.createElement('span');
+        dots.className = 'code-mac-dots';
+        dots.innerHTML = '<span style="background:#ff5f56"></span><span style="background:#ffbd2e"></span><span style="background:#27c93f"></span>';
+
         const langSpan = document.createElement('span');
         langSpan.className = 'code-block-lang';
         langSpan.textContent = lang;
+
+        left.appendChild(dots);
+        left.appendChild(langSpan);
 
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -236,7 +246,7 @@ const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
           }
         });
 
-        header.appendChild(langSpan);
+        header.appendChild(left);
         header.appendChild(btn);
         pre.parentNode.insertBefore(wrapper, pre);
         wrapper.appendChild(header);

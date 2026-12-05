@@ -4,21 +4,34 @@ import { SITE } from '@/config';
 const year = new Date().getFullYear();
 ---
 
-<footer class="mt-20 border-t border-[var(--border-subtle)] bg-[var(--bg-card)]/60">
-  <div class="mx-auto flex max-w-5xl flex-col sm:flex-row items-center justify-between gap-4 px-4 sm:px-6 py-8 text-xs text-[var(--text-muted)]">
-    <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+<footer class="mt-20 border-t border-[var(--border-subtle)] bg-[var(--bg-card)]/75">
+  <div class="mx-auto flex max-w-6xl flex-col sm:flex-row items-center justify-between gap-3 px-4 sm:px-6 py-8 text-xs text-[var(--text-muted)]">
+    <div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-2.5 gap-y-1">
       <span>© {SITE.since}–{year} {SITE.author}</span>
+      {SITE.icp && (
+        <>
+          <span>·</span>
+          <a
+            href={SITE.icpLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hover:text-[var(--text-primary)] transition-colors"
+          >
+            {SITE.icp}
+          </a>
+        </>
+      )}
       <span>·</span>
-      <span>Built with Astro · Hosted on Aliyun ESA Pages</span>
+      <span>Powered by Astro & Aliyun ESA Pages</span>
     </div>
     <div class="flex items-center gap-4">
-      <a href={SITE.github} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--text-primary)] transition-colors">
+      <a href={SITE.github} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--accent)] transition-colors">
         GitHub
       </a>
-      <a href="/rss/feed.xml" class="hover:text-[var(--text-primary)] transition-colors">
+      <a href="/rss/feed.xml" class="hover:text-[var(--accent)] transition-colors">
         RSS
       </a>
-      <a href="/sitemap-index.xml" class="hover:text-[var(--text-primary)] transition-colors">
+      <a href="/sitemap-index.xml" class="hover:text-[var(--accent)] transition-colors">
         Sitemap
       </a>
     </div>

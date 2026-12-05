@@ -7,7 +7,6 @@ const navItems = [
   { href: '/archive', label: '归档' },
   { href: '/category', label: '分类' },
   { href: '/tag', label: '标签' },
-  { href: '/search', label: '搜索' },
 ];
 
 const isActive = (href: string) => {
@@ -16,27 +15,27 @@ const isActive = (href: string) => {
 };
 ---
 
-<header class="sticky top-0 z-40 w-full border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/85 backdrop-blur-md">
-  <div class="mx-auto flex h-15 max-w-5xl items-center justify-between px-4 sm:px-6">
+<header class="sticky top-0 z-40 w-full border-b border-[var(--border-subtle)]/80 bg-[var(--bg-card)]/80 backdrop-blur-lg">
+  <div class="mx-auto flex h-15 max-w-6xl items-center justify-between px-4 sm:px-6">
     <a
       href="/"
-      class="group flex items-center gap-2.5 text-[15px] font-bold tracking-tight text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors"
+      class="group flex items-center gap-2.5 text-[15px] font-extrabold tracking-tight text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors"
     >
-      <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 text-xs font-extrabold text-white shadow-xs">
-        X
+      <span class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-600 text-xs font-black text-white shadow-sm shadow-indigo-500/25 transition-transform duration-200 group-hover:scale-105">
+        XZ
       </span>
       <span>{SITE.title}</span>
     </a>
 
-    <div class="flex items-center gap-1 sm:gap-2">
-      <nav aria-label="主导航" class="hidden sm:flex items-center gap-1">
+    <div class="flex items-center gap-1 sm:gap-1.5">
+      <nav aria-label="主导航" class="hidden sm:flex items-center gap-1 mr-1">
         {navItems.map((item) => (
           <a
             href={item.href}
             class:list={[
               'px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
               isActive(item.href)
-                ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                ? 'bg-[var(--accent-soft)] text-[var(--accent)] font-semibold'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]',
             ]}
           >
@@ -48,41 +47,44 @@ const isActive = (href: string) => {
       <a
         href="/search"
         aria-label="搜索文章"
-        title="搜索 (⌘K)"
-        class="inline-flex sm:hidden h-9 w-9 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] transition-colors"
+        title="站内搜索 (⌘K)"
+        class="inline-flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/60 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)] transition-colors"
       >
-        <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="8"></circle>
           <path d="m21 21-4.3-4.3"></path>
         </svg>
+        <span class="hidden md:inline">搜索</span>
+        <kbd class="hidden md:inline rounded border border-[var(--border-subtle)] bg-[var(--bg-card)] px-1 py-0.5 text-[10px] font-mono text-[var(--text-muted)]">⌘K</kbd>
       </a>
 
-      <a
-        href="/rss/feed.xml"
-        aria-label="RSS 订阅"
-        title="RSS 订阅"
-        class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] transition-colors"
+      <button
+        type="button"
+        onclick="window.__goRandomPost && window.__goRandomPost()"
+        aria-label="随机漫游"
+        title="随机漫游一篇文章"
+        class="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-xl text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent)] transition-colors cursor-pointer"
       >
         <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 11a9 9 0 0 1 9 9"></path>
-          <path d="M4 4a16 16 0 0 1 16 16"></path>
-          <circle cx="5" cy="19" r="1"></circle>
+          <polyline points="16 3 21 3 21 8"></polyline>
+          <line x1="4" y1="20" x2="21" y2="3"></line>
+          <polyline points="21 16 21 21 16 21"></polyline>
+          <line x1="15" y1="15" x2="21" y2="21"></line>
+          <line x1="4" y1="4" x2="9" y2="9"></line>
         </svg>
-      </a>
+      </button>
 
       <button
         id="theme-toggle"
         type="button"
         aria-label="切换明暗主题"
         title="切换明暗主题"
-        class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+        class="inline-flex h-9 w-9 items-center justify-center rounded-xl text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent)] transition-colors cursor-pointer"
       >
-        <!-- Sun (shown in dark mode) -->
         <svg class="hidden dark:block h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="4"></circle>
           <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
         </svg>
-        <!-- Moon (shown in light mode) -->
         <svg class="block dark:hidden h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
         </svg>
@@ -92,7 +94,7 @@ const isActive = (href: string) => {
         id="mobile-menu-btn"
         type="button"
         aria-label="展开菜单"
-        class="inline-flex sm:hidden h-9 w-9 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+        class="inline-flex sm:hidden h-9 w-9 items-center justify-center rounded-xl text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
       >
         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <line x1="4" x2="20" y1="6" y2="6"></line>
@@ -119,6 +121,9 @@ const isActive = (href: string) => {
           {item.label}
         </a>
       ))}
+      <a href="/search" class="px-3 py-1.5 rounded-lg text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]">
+        搜索
+      </a>
     </div>
   </nav>
 </header>

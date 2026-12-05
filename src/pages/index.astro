@@ -1,84 +1,181 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PostCard from '@/components/PostCard.astro';
+import Sidebar from '@/components/Sidebar.astro';
 import { SITE } from '@/config';
-import { getCategoryCounts, getPublishedPosts, getTagCounts } from '@/utils/posts';
+import { getCategoryCounts, getPublishedPosts } from '@/utils/posts';
 
 const posts = await getPublishedPosts();
 const categories = getCategoryCounts(posts);
-const tags = getTagCounts(posts);
 ---
 
 <BaseLayout>
-  <div class="mx-auto max-w-5xl px-4 sm:px-6 pt-8 sm:pt-12">
-    <!-- Author / Intro Banner -->
-    <section class="mb-10 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 sm:p-8 shadow-xs">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
-        <div class="space-y-2.5 max-w-2xl">
-          <div class="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)]">
-            <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
-            <span>{SITE.author} · {SITE.subtitle}</span>
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 pt-6 sm:pt-8">
+    <!-- Aurora Glass Hero Strip -->
+    <section class="hero-aurora mb-8 rounded-2xl border border-[var(--border-subtle)] p-6 sm:p-8 shadow-sm">
+      <div class="pointer-events-none absolute inset-0 bg-dot-grid opacity-45"></div>
+      <div class="relative z-10 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+        <div class="max-w-2xl space-y-3">
+          <div class="inline-flex items-center gap-2 rounded-full border border-indigo-500/20 bg-[var(--bg-card)]/80 px-3 py-1 text-xs font-medium text-[var(--accent)] shadow-2xs backdrop-blur-xs">
+            <span class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
+            </span>
+            <span>Engineering Notes · AI · Architecture</span>
           </div>
+
           <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
-            {SITE.title}
+            <span class="bg-gradient-to-r from-slate-900 via-indigo-700 to-blue-600 dark:from-white dark:via-indigo-300 dark:to-sky-400 bg-clip-text text-transparent">
+              {SITE.title}
+            </span>
           </h1>
-          <p class="text-sm sm:text-[15px] leading-relaxed text-[var(--text-secondary)]">
+
+          <p id="hero-tagline" class="text-sm sm:text-[15px] leading-relaxed text-[var(--text-secondary)] min-h-[1.6em]">
             {SITE.description}
           </p>
         </div>
 
-        <div class="flex items-center gap-5 sm:gap-6 shrink-0 border-t sm:border-t-0 sm:border-l border-[var(--border-subtle)] pt-4 sm:pt-0 sm:pl-6 tabular-nums">
-          <a href="/archive" class="text-center group">
-            <div class="text-xl font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">{posts.length}</div>
-            <div class="text-xs text-[var(--text-muted)]">文章</div>
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <a
+            href="/search"
+            class="inline-flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)]/90 px-4 py-2 text-xs font-semibold text-[var(--text-primary)] shadow-2xs hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all"
+          >
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <span>全文搜索</span>
+            <kbd class="rounded border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[10px] font-mono text-[var(--text-muted)]">⌘K</kbd>
           </a>
-          <a href="/category" class="text-center group">
-            <div class="text-xl font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">{categories.length}</div>
-            <div class="text-xs text-[var(--text-muted)]">分类</div>
-          </a>
-          <a href="/tag" class="text-center group">
-            <div class="text-xl font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">{tags.length}</div>
-            <div class="text-xs text-[var(--text-muted)]">标签</div>
-          </a>
+          <button
+            type="button"
+            onclick="window.__goRandomPost && window.__goRandomPost()"
+            class="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-indigo-500/25 hover:brightness-110 transition-all cursor-pointer"
+          >
+            <span>🎲</span>
+            <span>随便看看</span>
+          </button>
         </div>
       </div>
 
-      <!-- Quick Category Filter Bar -->
-      <div class="mt-6 flex flex-wrap items-center gap-2 border-t border-[var(--border-subtle)] pt-4">
-        <span class="text-xs font-medium text-[var(--text-muted)] mr-1">分类：</span>
-        <a
-          href="/"
-          class="rounded-lg bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--accent)]"
+      <!-- Interactive Category Filter Tabs -->
+      <div id="category-filter-bar" class="relative z-10 mt-6 flex flex-wrap items-center gap-2 border-t border-[var(--border-subtle)]/75 pt-4">
+        <button
+          type="button"
+          data-filter="ALL"
+          class="filter-pill rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer bg-indigo-600 text-white shadow-xs shadow-indigo-500/25"
         >
           全部 ({posts.length})
-        </a>
+        </button>
         {categories.map((cat) => (
-          <a
-            href={`/category/${encodeURIComponent(cat.name)}`}
-            class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/60 px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+          <button
+            type="button"
+            data-filter={cat.name}
+            class="filter-pill rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)]/80 px-3.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all cursor-pointer"
           >
             {cat.name} ({cat.count})
-          </a>
+          </button>
         ))}
-        <a
-          href="/search"
-          class="ml-auto hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/50 px-2.5 py-1 text-xs text-[var(--text-muted)] hover:border-[var(--accent)] hover:text-[var(--text-primary)] transition-colors"
-        >
-          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="8"></circle>
-            <path d="m21 21-4.3-4.3"></path>
-          </svg>
-          <span>站内搜索</span>
-          <kbd class="rounded border border-[var(--border-subtle)] bg-[var(--bg-card)] px-1 text-[10px]">⌘K</kbd>
-        </a>
       </div>
     </section>
 
-    <!-- Posts Feed -->
-    <section aria-label="最新文章" class="space-y-5">
-      {posts.map((post) => (
-        <PostCard post={post} />
-      ))}
-    </section>
+    <!-- 2-Column Main Feed + Sticky Sidebar -->
+    <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] gap-6 lg:gap-7 items-start">
+      <section aria-label="文章列表" class="min-w-0">
+        <div id="post-feed" class="space-y-5">
+          {posts.map((post, index) => (
+            <PostCard post={post} index={index} />
+          ))}
+        </div>
+
+        <!-- Numbered Pagination Bar -->
+        <nav
+          id="feed-pagination"
+          aria-label="分页导航"
+          class="mt-8 flex items-center justify-center gap-2"
+        ></nav>
+      </section>
+
+      <Sidebar posts={posts} />
+    </div>
   </div>
+
+  <script is:inline>
+    (function () {
+      const PAGE_SIZE = 9;
+      const cards = Array.from(document.querySelectorAll('[data-post-card]'));
+      const pills = Array.from(document.querySelectorAll('.filter-pill'));
+      const paginationEl = document.getElementById('feed-pagination');
+      let currentFilter = 'ALL';
+      let currentPage = 1;
+
+      function getFiltered() {
+        if (currentFilter === 'ALL') return cards;
+        return cards.filter((c) => c.getAttribute('data-category') === currentFilter);
+      }
+
+      function render() {
+        const list = getFiltered();
+        const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+        if (currentPage > totalPages) currentPage = 1;
+        const start = (currentPage - 1) * PAGE_SIZE;
+        const end = start + PAGE_SIZE;
+
+        cards.forEach((c) => {
+          c.style.display = 'none';
+        });
+        list.slice(start, end).forEach((c) => {
+          c.style.display = '';
+        });
+
+        // Render pagination buttons
+        if (!paginationEl) return;
+        if (totalPages <= 1) {
+          paginationEl.innerHTML = '';
+          return;
+        }
+        const btns = [];
+        const makeBtn = (label, page, active = false, disabled = false) => {
+          const base = 'inline-flex h-9 min-w-9 items-center justify-center rounded-xl px-3 text-xs font-semibold transition-all tabular-nums';
+          const cls = active
+            ? `${base} bg-indigo-600 text-white shadow-sm shadow-indigo-500/30`
+            : disabled
+            ? `${base} border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-muted)] opacity-45 cursor-not-allowed`
+            : `${base} border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer`;
+          return `<button type="button" data-page="${page}" ${disabled ? 'disabled' : ''} class="${cls}">${label}</button>`;
+        };
+
+        btns.push(makeBtn('←', currentPage - 1, false, currentPage === 1));
+        for (let p = 1; p <= totalPages; p++) {
+          btns.push(makeBtn(String(p), p, p === currentPage, false));
+        }
+        btns.push(makeBtn('→', currentPage + 1, false, currentPage === totalPages));
+        paginationEl.innerHTML = btns.join('');
+
+        paginationEl.querySelectorAll('button[data-page]:not([disabled])').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            currentPage = Number(btn.getAttribute('data-page'));
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+      }
+
+      pills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          currentFilter = pill.getAttribute('data-filter') || 'ALL';
+          currentPage = 1;
+          pills.forEach((p) => {
+            const active = p === pill;
+            p.className = active
+              ? 'filter-pill rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer bg-indigo-600 text-white shadow-xs shadow-indigo-500/25'
+              : 'filter-pill rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)]/80 px-3.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all cursor-pointer';
+          });
+          render();
+        });
+      });
+
+      render();
+    })();
+  </script>
 </BaseLayout>

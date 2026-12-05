@@ -31,8 +31,8 @@ const { tagName, posts } = Astro.props;
     </header>
 
     <div class="space-y-5">
-      {posts.map((post) => (
-        <PostCard post={post} />
+      {posts.map((post, index) => (
+        <PostCard post={post} index={index} />
       ))}
     </div>
   </div>

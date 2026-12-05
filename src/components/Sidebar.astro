@@ -1,0 +1,166 @@
+---
+import { SITE } from '@/config';
+import { formatDate, getCategoryCounts, getPostSlug, getTagCounts, type BlogPost } from '@/utils/posts';
+
+interface Props {
+  posts: BlogPost[];
+}
+
+const { posts } = Astro.props;
+const categories = getCategoryCounts(posts);
+const tags = getTagCounts(posts);
+const recentPosts = posts.slice(0, 6);
+
+const tagPalette = [
+  'bg-indigo-50 text-indigo-700 border-indigo-200/70 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30',
+  'bg-sky-50 text-sky-700 border-sky-200/70 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30',
+  'bg-emerald-50 text-emerald-700 border-emerald-200/70 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30',
+  'bg-amber-50 text-amber-700 border-amber-200/70 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30',
+  'bg-rose-50 text-rose-700 border-rose-200/70 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30',
+  'bg-violet-50 text-violet-700 border-violet-200/70 dark:bg-violet-500/15 dark:text-violet-300 dark:border-violet-500/30',
+];
+---
+
+<aside class="space-y-5 lg:sticky lg:top-20" aria-label="侧边栏">
+  <!-- Author Profile Card -->
+  <section class="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] shadow-sm">
+    <div class="h-16 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 relative">
+      <div class="absolute inset-0 bg-dot-grid opacity-30"></div>
+    </div>
+    <div class="px-5 pb-5 text-center">
+      <div class="-mt-10 mb-3 flex justify-center">
+        <div class="flex h-20 w-20 items-center justify-center rounded-full border-4 border-[var(--bg-card)] bg-gradient-to-br from-slate-900 via-indigo-950 to-indigo-800 text-2xl font-black tracking-tight text-white shadow-md">
+          XZ<span class="text-indigo-400">.</span>
+        </div>
+      </div>
+
+      <h2 class="text-lg font-extrabold tracking-tight text-[var(--text-primary)]">{SITE.author}</h2>
+      <p class="mt-0.5 text-xs font-mono text-[var(--text-muted)]">{SITE.subtitle}</p>
+      <p class="mt-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">{SITE.authorBio}</p>
+
+      <div class="mt-4 grid grid-cols-3 divide-x divide-[var(--border-subtle)] rounded-xl bg-[var(--bg-subtle)]/70 py-2.5 tabular-nums">
+        <a href="/archive" class="group px-1">
+          <div class="text-base font-extrabold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">{posts.length}</div>
+          <div class="text-[11px] text-[var(--text-muted)]">文章</div>
+        </a>
+        <a href="/category" class="group px-1">
+          <div class="text-base font-extrabold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">{categories.length}</div>
+          <div class="text-[11px] text-[var(--text-muted)]">分类</div>
+        </a>
+        <a href="/tag" class="group px-1">
+          <div class="text-base font-extrabold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">{tags.length}</div>
+          <div class="text-[11px] text-[var(--text-muted)]">标签</div>
+        </a>
+      </div>
+
+      <div class="mt-4 flex items-center justify-center gap-2">
+        <a
+          href={SITE.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/60 px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+        >
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
+          </svg>
+          <span>GitHub</span>
+        </a>
+        <a
+          href="/rss/feed.xml"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/60 px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+        >
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 11a9 9 0 0 1 9 9"></path>
+            <path d="M4 4a16 16 0 0 1 16 16"></path>
+            <circle cx="5" cy="19" r="1"></circle>
+          </svg>
+          <span>RSS</span>
+        </a>
+        <button
+          type="button"
+          onclick="window.__goRandomPost && window.__goRandomPost()"
+          class="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700 transition-colors cursor-pointer"
+        >
+          <span>🎲</span>
+          <span>漫游</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Latest Posts Widget -->
+  <section class="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 shadow-sm">
+    <div class="mb-3.5 flex items-center justify-between">
+      <h3 class="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
+        <span class="h-4 w-1 rounded-full bg-indigo-500"></span>
+        <span>最新发布</span>
+      </h3>
+      <a href="/archive" class="text-xs text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors">全部 →</a>
+    </div>
+    <ul class="space-y-3">
+      {recentPosts.map((post, idx) => {
+        const slug = getPostSlug(post);
+        return (
+          <li>
+            <a href={`/article/${slug}`} class="group flex items-center gap-3">
+              {post.data.cover ? (
+                <img
+                  src={post.data.cover}
+                  alt={post.data.title}
+                  loading="lazy"
+                  class="h-12 w-16 shrink-0 rounded-lg object-cover border border-[var(--border-subtle)] transition-transform duration-200 group-hover:scale-105"
+                />
+              ) : (
+                <div class={`flex h-12 w-16 shrink-0 items-center justify-center rounded-lg text-[10px] font-bold text-white/90 cover-mesh-${idx % 4}`}>
+                  {post.data.category.slice(0, 2)}
+                </div>
+              )}
+              <div class="min-w-0 flex-1">
+                <div class="line-clamp-2 text-xs font-semibold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
+                  {post.data.title}
+                </div>
+                <div class="mt-1 text-[11px] text-[var(--text-muted)] tabular-nums">
+                  {formatDate(post.data.date)}
+                </div>
+              </div>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+
+  <!-- Categories & Tags Widget -->
+  <section class="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 shadow-sm">
+    <h3 class="mb-3 flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
+      <span class="h-4 w-1 rounded-full bg-sky-500"></span>
+      <span>分类 & 标签</span>
+    </h3>
+
+    <div class="space-y-1.5 mb-4">
+      {categories.map((cat) => (
+        <a
+          href={`/category/${encodeURIComponent(cat.name)}`}
+          class="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent)] transition-colors"
+        >
+          <span>{cat.name}</span>
+          <span class="rounded-md bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[11px] text-[var(--text-muted)] tabular-nums">
+            {cat.count}
+          </span>
+        </a>
+      ))}
+    </div>
+
+    <div class="flex flex-wrap gap-1.5 pt-3 border-t border-[var(--border-subtle)]">
+      {tags.map((tag, i) => (
+        <a
+          href={`/tag/${encodeURIComponent(tag.name)}`}
+          class={`inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[11px] font-medium hover:opacity-80 transition-opacity ${tagPalette[i % tagPalette.length]}`}
+        >
+          <span>#{tag.name}</span>
+          <span class="opacity-70 tabular-nums">{tag.count}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+</aside>

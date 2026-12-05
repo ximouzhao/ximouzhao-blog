@@ -1,0 +1,104 @@
+---
+import { getPostSlug, getPublishedPosts } from '@/utils/posts';
+
+const posts = await getPublishedPosts();
+const allSlugs = posts.map((p) => getPostSlug(p));
+---
+
+<aside
+  aria-label="快捷工具栏"
+  class="fixed bottom-8 right-4 sm:right-6 z-40 flex flex-col items-center gap-1.5 rounded-2xl border border-indigo-500/30 bg-gradient-to-b from-indigo-600 to-blue-600 p-1.5 text-white shadow-lg shadow-indigo-500/25 backdrop-blur-md"
+>
+  <button
+    id="dock-theme-btn"
+    type="button"
+    title="切换明暗主题"
+    aria-label="切换明暗主题"
+    class="flex h-9 w-9 items-center justify-center rounded-xl hover:bg-white/20 transition-colors cursor-pointer"
+  >
+    <svg class="hidden dark:block h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="4"></circle>
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+    </svg>
+    <svg class="block dark:hidden h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+    </svg>
+  </button>
+
+  <button
+    id="dock-random-btn"
+    type="button"
+    title="随机漫游一篇文章"
+    aria-label="随机漫游一篇文章"
+    class="flex h-9 w-9 items-center justify-center rounded-xl hover:bg-white/20 transition-colors cursor-pointer"
+  >
+    <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="16 3 21 3 21 8"></polyline>
+      <line x1="4" y1="20" x2="21" y2="3"></line>
+      <polyline points="21 16 21 21 16 21"></polyline>
+      <line x1="15" y1="15" x2="21" y2="21"></line>
+      <line x1="4" y1="4" x2="9" y2="9"></line>
+    </svg>
+  </button>
+
+  <button
+    id="dock-top-btn"
+    type="button"
+    title="返回顶部"
+    aria-label="返回顶部"
+    class="hidden flex-col h-9 w-9 items-center justify-center rounded-xl hover:bg-white/20 transition-colors cursor-pointer"
+  >
+    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m18 15-6-6-6 6"></path>
+    </svg>
+    <span id="dock-scroll-pct" class="text-[9px] font-bold leading-none tabular-nums">0%</span>
+  </button>
+</aside>
+
+<script is:inline define:vars={{ allSlugs }}>
+  window.__BLOG_SLUGS__ = allSlugs;
+  window.__goRandomPost = function () {
+    const slugs = window.__BLOG_SLUGS__ || [];
+    if (!slugs.length) return;
+    const current = window.location.pathname.replace(/^\/article\//, '').replace(/\/$/, '');
+    const pool = slugs.length > 1 ? slugs.filter((s) => s !== current) : slugs;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    window.location.href = '/article/' + pick;
+  };
+
+  document.getElementById('dock-theme-btn')?.addEventListener('click', () => {
+    const isDark = document.documentElement.classList.toggle('dark');
+    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    window.dispatchEvent(new CustomEvent('theme-change', { detail: { dark: isDark } }));
+  });
+
+  document.getElementById('dock-random-btn')?.addEventListener('click', () => {
+    window.__goRandomPost();
+  });
+
+  const topBtn = document.getElementById('dock-top-btn');
+  const pctEl = document.getElementById('dock-scroll-pct');
+  topBtn?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  const onScroll = () => {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docHeight > 0 ? Math.min(100, Math.round((scrollTop / docHeight) * 100)) : 0;
+    if (topBtn) {
+      if (scrollTop > 260) {
+        topBtn.classList.remove('hidden');
+        topBtn.classList.add('flex');
+      } else {
+        topBtn.classList.add('hidden');
+        topBtn.classList.remove('flex');
+      }
+    }
+    if (pctEl) pctEl.textContent = pct + '%';
+    const progressEl = document.getElementById('reading-progress');
+    if (progressEl) progressEl.style.width = pct + '%';
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+</script>
