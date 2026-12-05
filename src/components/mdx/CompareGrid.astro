@@ -1,0 +1,107 @@
+---
+type Tone = 'bad' | 'good' | 'neutral';
+
+interface Props {
+  leftTitle: string;
+  rightTitle: string;
+  leftTone?: Tone;
+  rightTone?: Tone;
+  leftItems?: string[];
+  rightItems?: string[];
+  caption?: string;
+}
+
+const {
+  leftTitle,
+  rightTitle,
+  leftTone = 'bad',
+  rightTone = 'good',
+  leftItems = [],
+  rightItems = [],
+  caption,
+} = Astro.props;
+
+const toneStyles: Record<Tone, { border: string; headerBg: string; badge: string; icon: string; dot: string }> = {
+  bad: {
+    border: 'border-rose-200/90 dark:border-rose-500/30',
+    headerBg: 'bg-rose-50/85 dark:bg-rose-950/30',
+    badge: 'text-rose-700 dark:text-rose-300',
+    icon: '✕',
+    dot: 'bg-rose-500',
+  },
+  good: {
+    border: 'border-emerald-200/90 dark:border-emerald-500/30',
+    headerBg: 'bg-emerald-50/85 dark:bg-emerald-950/30',
+    badge: 'text-emerald-700 dark:text-emerald-300',
+    icon: '✓',
+    dot: 'bg-emerald-500',
+  },
+  neutral: {
+    border: 'border-[var(--border-subtle)]',
+    headerBg: 'bg-[var(--bg-subtle)]/80',
+    badge: 'text-[var(--text-primary)]',
+    icon: '•',
+    dot: 'bg-indigo-500',
+  },
+};
+
+const leftStyle = toneStyles[leftTone];
+const rightStyle = toneStyles[rightTone];
+---
+
+<figure class="not-prose my-6">
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+    <div class={`overflow-hidden rounded-xl border ${leftStyle.border} bg-[var(--bg-card)] shadow-2xs`}>
+      <div class={`flex items-center gap-2 border-b ${leftStyle.border} ${leftStyle.headerBg} px-4 py-2.5 text-[13.5px] font-bold ${leftStyle.badge}`}>
+        <span aria-hidden="true">{leftStyle.icon}</span>
+        <span>{leftTitle}</span>
+      </div>
+      <div class="p-4 text-[14px] leading-relaxed text-[var(--text-secondary)]">
+        {leftItems.length > 0 && (
+          <ul class="space-y-2">
+            {leftItems.map((item) => (
+              <li class="flex items-start gap-2">
+                <span class={`mt-2 h-1.5 w-1.5 shrink-0 rounded-full ${leftStyle.dot}`} />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {Astro.slots.has('left') && (
+          <div class="prose dark:prose-invert max-w-none text-[14px] [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
+            <slot name="left" />
+          </div>
+        )}
+      </div>
+    </div>
+
+    <div class={`overflow-hidden rounded-xl border ${rightStyle.border} bg-[var(--bg-card)] shadow-2xs`}>
+      <div class={`flex items-center gap-2 border-b ${rightStyle.border} ${rightStyle.headerBg} px-4 py-2.5 text-[13.5px] font-bold ${rightStyle.badge}`}>
+        <span aria-hidden="true">{rightStyle.icon}</span>
+        <span>{rightTitle}</span>
+      </div>
+      <div class="p-4 text-[14px] leading-relaxed text-[var(--text-secondary)]">
+        {rightItems.length > 0 && (
+          <ul class="space-y-2">
+            {rightItems.map((item) => (
+              <li class="flex items-start gap-2">
+                <span class={`mt-2 h-1.5 w-1.5 shrink-0 rounded-full ${rightStyle.dot}`} />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {Astro.slots.has('right') && (
+          <div class="prose dark:prose-invert max-w-none text-[14px] [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
+            <slot name="right" />
+          </div>
+        )}
+      </div>
+    </div>
+  </div>
+  {caption && (
+    <figcaption class="mt-2 text-center text-xs text-[var(--text-muted)]">
+      {caption}
+    </figcaption>
+  )}
+</figure>

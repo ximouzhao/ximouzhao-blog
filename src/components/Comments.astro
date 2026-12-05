@@ -36,6 +36,7 @@ import { SITE } from '@/config';
       script.setAttribute('data-input-position', 'top');
       script.setAttribute('data-theme', isDark ? 'dark_dimmed' : 'light');
       script.setAttribute('data-lang', giscus.lang);
+      script.setAttribute('data-loading', 'lazy');
       container.innerHTML = '';
       container.appendChild(script);
     }

@@ -109,8 +109,8 @@ const heroTagColors = [
         <span>预计 {minutes} 分钟</span>
         {SITE.viewsApi.enabled && (
           <>
-            <span class="opacity-50">·</span>
-            <span id="post-views" data-slug={slug} data-endpoint={SITE.viewsApi.endpoint}>阅读 --</span>
+            <span id="post-views-sep" class="hidden opacity-50">·</span>
+            <span id="post-views" class="hidden" data-slug={slug} data-endpoint={SITE.viewsApi.endpoint}></span>
           </>
         )}
       </div>
@@ -403,17 +403,32 @@ const heroTagColors = [
         headingEls.forEach((el) => observer.observe(el));
       }
 
-      // 5. Optional Edge KV views counter
+      // 5. Edge KV views counter (POST once per browser session, GET on reload)
       const viewsEl = document.getElementById('post-views');
+      const viewsSep = document.getElementById('post-views-sep');
       if (viewsEl) {
         const slug = viewsEl.getAttribute('data-slug');
         const ep = viewsEl.getAttribute('data-endpoint');
         if (slug && ep) {
-          fetch(`${ep}?slug=${encodeURIComponent(slug)}`, { method: 'POST' })
+          const storageKey = `viewed:${slug}`;
+          let alreadyViewed = false;
+          try {
+            alreadyViewed = sessionStorage.getItem(storageKey) === '1';
+          } catch {}
+
+          const method = alreadyViewed ? 'GET' : 'POST';
+          fetch(`${ep}?slug=${encodeURIComponent(slug)}`, { method })
             .then((r) => (r.ok ? r.json() : null))
             .then((data) => {
               if (data && typeof data.views === 'number') {
-                viewsEl.textContent = `阅读 ${data.views}`;
+                viewsEl.textContent = `${data.views.toLocaleString('zh-CN')} 次查看`;
+                viewsEl.classList.remove('hidden');
+                if (viewsSep) viewsSep.classList.remove('hidden');
+                if (!alreadyViewed && data.counted) {
+                  try {
+                    sessionStorage.setItem(storageKey, '1');
+                  } catch {}
+                }
               }
             })
             .catch(() => {});

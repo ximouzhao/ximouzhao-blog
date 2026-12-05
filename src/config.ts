@@ -17,13 +17,13 @@ export const SITE = {
   github: "https://github.com/ximouzhao",
   email: "",
 
-  // 评论配置（Giscus - 基于 GitHub Discussions，填完 repoId/categoryId 并把 enabled 改 true 即生效）
+  // 评论配置（Giscus - 基于 GitHub Discussions）
   giscus: {
-    enabled: false,
+    enabled: true,
     repo: "ximouzhao/ximouzhao-blog",
-    repoId: "",
+    repoId: "R_kgDOWHaHMA",
     category: "Announcements",
-    categoryId: "",
+    categoryId: "DIC_kwDOWHaHMM4DMtGY",
     mapping: "pathname",
     lang: "zh-CN",
   },
@@ -41,9 +41,9 @@ export const SITE = {
     scriptUrl: "https://cloud.umami.is/script.js",
   },
 
-  // 可选：ESA 边缘函数 + KV 阅读计数接口（如 /api/views）
+  // ESA 边缘函数 + EdgeKV 阅读计数接口（edge/index.js -> /api/views）
   viewsApi: {
-    enabled: false,
+    enabled: true,
     endpoint: "/api/views",
   },
 } as const;

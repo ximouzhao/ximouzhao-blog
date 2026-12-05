@@ -1,0 +1,44 @@
+---
+interface Props {
+  title: string;
+  badge?: string;
+  defaultOpen?: boolean;
+}
+
+const {
+  title,
+  badge = '进阶展开',
+  defaultOpen = false,
+} = Astro.props;
+---
+
+<details
+  open={defaultOpen}
+  class="group my-6 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/55 transition-colors open:bg-[var(--bg-card)] open:shadow-xs"
+>
+  <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-[14.5px] font-semibold text-[var(--text-primary)] select-none hover:text-[var(--accent)] transition-colors [&::-webkit-details-marker]:hidden">
+    <span class="flex items-center gap-2.5 min-w-0">
+      <svg
+        class="h-4 w-4 shrink-0 text-[var(--accent)] transition-transform duration-200 group-open:rotate-90"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.4"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <polyline points="9 18 15 12 9 6" />
+      </svg>
+      <span class="truncate sm:whitespace-normal">{title}</span>
+    </span>
+    {badge && (
+      <span class="shrink-0 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-muted)]">
+        {badge}
+      </span>
+    )}
+  </summary>
+  <div class="border-t border-[var(--border-subtle)] px-4 sm:px-5 py-4 text-[15px] leading-relaxed text-[var(--text-secondary)] [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
+    <slot />
+  </div>
+</details>
