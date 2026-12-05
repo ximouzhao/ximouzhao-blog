@@ -1,0 +1,264 @@
+---
+title: "主节点挂了，副本为什么不一定有你刚写入的数据？"
+slug: "redis-replication-sentinel"
+date: 2026-08-15
+updated: 2026-12-05
+category: "技术分享"
+tags: ["开发"]
+summary: "从主挂事故讲清异步复制、PSYNC、WAIT 边界，以及 Sentinel 自动切换的适用条件与丢写窗口。"
+cover: "/images/posts/redis-replication-sentinel/cover.png"
+draft: false
+---
+
+import TlDr from '@/components/mdx/TlDr.astro';
+import Callout from '@/components/mdx/Callout.astro';
+import CompareGrid from '@/components/mdx/CompareGrid.astro';
+import DeepDive from '@/components/mdx/DeepDive.astro';
+import StepWalkthrough from '@/components/mdx/StepWalkthrough.tsx';
+import Term from '@/components/mdx/Term.tsx';
+
+Redis 已经加了副本，监控也配了自动切换。某天主节点突然宕机，Sentinel 很快选出新主，App 重新连上——可刚确认成功的那一笔购物车写入，新主上却凭空消失了。
+
+这不是监控失灵，也不是 Sentinel 出了 Bug。本文只讲清楚一件事：**异步复制与 Sentinel 自动切换各自承诺什么、不承诺什么，以及「写成功了」为什么仍可能丢。**
+
+<TlDr
+  audience="已配好 Redis 主从 + Sentinel、想知道线上为何还会丢数据的工程师"
+  takeaways={[
+    'Redis 默认采用异步复制：master 改完自己内存就返回 OK，不等于副本已经拿到这笔写入。',
+    'WAIT 命令能缩小丢写窗口，但它不是强一致开关——超时后必须检查返回的副本确认数。',
+    'Sentinel 只解决单分片高可用（监控、切主、配置发现）；单机内存或写入打满时必须走向 Cluster。',
+  ]}
+  readingPath={[
+    { label: '看丢写过程', href: '#加了副本为什么写成功仍可能丢' },
+    { label: 'WAIT 的边界', href: '#wait-能让你睡得更香吗它承诺了什么' },
+    { label: 'Sentinel 还是 Cluster', href: '#什么时候不该停在-sentinel而要走向-cluster' },
+  ]}
+/>
+
+系列压力阶梯（全系列同一张图；本篇钉住「主从+Sentinel(A2)」）。整图说明见[从单机到分片](https://ximouzhao.com/article/redis-standalone-to-cluster)。
+
+```mermaid
+flowchart LR
+  A["单机内存"] --> B["淘汰(A4)"]
+  B --> C["落盘(A1)"]
+  C --> D["主从+Sentinel(A2)"]
+  D --> E["16384槽(A3)"]
+```
+
+系列上一篇讲的是[本机磁盘还剩什么](https://ximouzhao.com/article/redis-persistence-rdb-aof)（RDB / AOF 与丢失窗口）；本文接着回答下一步：**主挂之后，副本与自动切换能不能保住你刚拿到的成功应答**。缓存怎么跟数据库配合是另一类问题，这里不展开。
+
+## 加了副本，为什么写成功仍可能丢？
+
+先把四个角色固定下来，后面整篇都围着它们转：
+
+- **你 / App**：向当前 master 发写命令，等成功应答。
+- **master（主节点）**：接受写入、改自己的内存，并把复制流推给副本。
+- **replica（副本）**：跟随 master 的复制流；默认不参与决定客户端何时收到写成功。
+- **Sentinel（哨兵）**：负责监控、投票、自动 failover（故障切换）和配置发现——但它**变不出从未到达副本的数据**。
+
+Redis 默认使用**异步复制（asynchronous replication）**：master 在内存里完成写入并向客户端应答成功时，**不会先等副本确认**「我已收到并应用这笔写」。副本平时跟得很快，但中间永远存在一段「主已 ACK、副本未送达」的时间窗。
+
+点击下方步骤，把一次典型的购物车丢写事故慢放一遍：
+
+<StepWalkthrough
+  client:visible
+  title="事故慢放：一笔已 ACK 的购物车写入是怎么消失的？"
+  steps={[
+    {
+      title: 'App 向 master 写入购物车',
+      tag: '正常写入',
+      tone: 'info',
+      summary: '用户点击加入购物车，App 向当前 master 发送写命令，等待执行结果。',
+      code: 'HSET cart:u1024 sku:88 1',
+    },
+    {
+      title: 'master 改完本机内存立刻返回 ACK',
+      tag: '客户端以为稳了',
+      tone: 'info',
+      summary: 'master 更新自身内存后立即回复成功；与此同时，复制流才开始异步发往 replica。',
+      code: 'master --> App : (integer) 1  // OK',
+      highlight: '客户端收到成功应答，并不代表副本已经收到或应用了这笔写入。',
+    },
+    {
+      title: '复制流尚在路上，master 突然宕机',
+      tag: '丢写窗口',
+      tone: 'danger',
+      summary: '这笔命令还没送达 replica（或刚进网络缓冲区未应用），master 进程崩溃或断电。',
+      highlight: '这笔已 ACK 的数据只存在于已宕机的旧 master 内存中。',
+    },
+    {
+      title: 'Sentinel 判定故障并提升 replica',
+      tag: '自动切主',
+      tone: 'warning',
+      summary: 'Sentinel 集群达成一致后，将存活的 replica 提升为新 master，并通知 App 切换连接。',
+      highlight: 'Sentinel 保证了服务很快恢复可写，但无法凭空补回未复制过来的命令。',
+    },
+    {
+      title: 'App 重连新主再读，数据消失',
+      tag: '写入丢失',
+      tone: 'danger',
+      summary: '用户刷新页面，App 从新 master 读取购物车，刚确认成功的那条记录已经不在。',
+      code: 'HGET cart:u1024 sku:88  --> (nil)',
+    },
+  ]}
+/>
+
+抓住这一句就够了：**客户端写成功 ≠ 副本已有数据**。加副本解决的是「主挂了还有一份热内存可顶上、读请求能分担」，不是「每笔已成功的写都已在副本落稳」。
+
+## 断线重连：何时只补缺口，何时整库重来？
+
+主从之间的网络难免抖动、闪断。重连时 Redis 会优先尝试 <Term client:visible term="PSYNC（Partial Resynchronization，部分重同步）" explain="Redis 主从断线重连时的增量续传机制：通过比对复制 ID 和偏移量，只补发断线期间缺失的命令，避免整库重传。">PSYNC 部分重同步</Term>：核对复制 ID 与偏移量（offset），再从 master 的 <Term client:visible term="replication backlog（复制积压缓冲区）" explain="master 内存里维护的一块定长环形缓冲区，用来暂存最近写入的复制命令流；断线副本的偏移量只要还落在这段缓冲区内就能增量补齐。">复制积压缓冲区</Term> 里把缺失的那段命令补回去。
+
+如果缺口已经滑出缓冲区，或复制历史对不上，就只能退化为**全量重同步（full resynchronization）**：master 生成 RDB 快照传给副本，再回放快照之后的增量流——磁盘、CPU、网络开销和同步窗口都会陡增。
+
+| 重连结果 | 大致触发条件 | 实际代价 |
+| --- | --- | --- |
+| **部分重同步（PSYNC）** | 复制 ID 匹配，且缺失偏移量仍在 backlog 内 | 仅补发缺口命令，恢复快 |
+| **全量重同步** | 复制历史不匹配、缺口超出 backlog 或其他无法续传的情况 | 生成并传输 RDB 快照 + 后续流，开销大、窗口长 |
+
+需要注意，PSYNC 解决的是「断线后怎么尽快追平」，**并不会消灭上一节的异步丢写窗口**。运维时应结合写入吞吐和网络抖动时长合理估算 backlog 大小，不能默认「有副本就永远走增量」。
+
+## WAIT 能让你睡得更香吗？它承诺了什么？
+
+如果某类写入业务上更难接受丢失（例如关键 session、结算前购物车快照），可以在写命令之后紧跟一条 `WAIT numreplicas timeout`：它会阻塞当前客户端，直到**至少 N 个副本确认收到了此前的写操作**，或者到达超时时间。
+
+在 Sentinel 或 Cluster 的故障切换场景下，它确实能把副本确认数推高、缩小丢写概率。但必须把它的能力边界划清楚：
+
+<CompareGrid
+  leftTitle="WAIT 能帮你做什么"
+  rightTitle="WAIT 绝对不承诺什么"
+  leftTone="good"
+  rightTone="bad"
+  leftItems={[
+    '在超时前阻塞等待，尽量把已确认收到写入的副本数量推高到目标值 N',
+    '在 Sentinel / Cluster 切主场景下，实质降低刚 ACK 写入丢失的概率',
+    '返回实际确认的副本数，让业务方可以按需降级、告警或重试',
+  ]}
+  rightItems={[
+    '不会把 Redis 变成强一致（strongly consistent）数据库',
+    '超时返回不等于数据安全——必须检查返回值是否 ≥ 要求的 N',
+    '无法消除全部丢写路径（例如确认后副本也挂了，或切主选中了落后副本）',
+  ]}
+/>
+
+<Callout type="warning" title="调用方必须检查 WAIT 的返回值">
+  <code>WAIT</code> 是可选的同步确认台阶，不是分布式事务，也不是「写成功 = 永不可丢」的开关。忽略返回值、把 <code>WAIT</code> 当成强一致保证，反而会在事故排查时产生致命误判。
+</Callout>
+
+## 无持久化的 master 自动拉起，为什么更危险？
+
+上一篇已经讲过：不开持久化时，单机进程一挂，本机内存数据就没了。放到主从拓扑里，还有一个**更狠的连锁陷阱**。
+
+Redis 官方复制文档明确警告：如果 master **未开启持久化**，崩溃后又被守护进程（如 systemd / K8s）自动拉起成一个**空实例**，而副本随后自动向这个「空主」同步，副本上原本完好无损的数据也会被同步冲成空库。
+
+<Callout type="danger" title="空主归队陷阱：一秒把幸存副本一起清空">
+  你以为「主挂了至少副本还活着」；结果无持久化的旧 master 自动重启成空实例并重新接管同步，把幸存副本里的数据也一起清空。官方建议很直接：<strong>要么开启持久化，要么禁止无持久化的 master 在崩溃后自动拉起并直接作为权威主节点参与同步。</strong>
+</Callout>
+
+Sentinel 只管「谁来当主」，它不会替你兜底「空主被当成权威数据源」的配置事故。
+
+<DeepDive title="这和「本机 RDB/AOF 丢几秒」差在哪？" badge="对比深挖">
+
+- **本机持久化问题**：讨论的是单进程崩溃后，磁盘上还能找回多少历史数据（典型损失是几秒增量）。
+- **空主陷阱**：讨论的是复制拓扑里，一份错误的「权威空数据集」通过同步把存活节点一起抹平（损失可能是整库数据）。
+
+两层风险必须分开治理；只开了 Sentinel、却放任无持久化 master 自动原地拉起，风险面比裸单机还要大。
+
+</DeepDive>
+
+## 只要自动切换、数据还装得进一台：为什么是 Sentinel？
+
+当你的诉求是「**单分片数据还装得进一台机器，但主挂了必须自动切主，且客户端能自动找到新主**」，Redis 官方给出的非 Cluster 方案就是 **Redis Sentinel**。
+
+官方定义了 Sentinel 的四项核心能力：
+
+1. **监控（Monitoring）**：持续检查 master 与 replica 是否按预期工作。
+2. **通知（Notification）**：实例异常时通过 API 向管理员或其他监控系统发通知。
+3. **自动故障切换（Automatic Failover）**：主不可用时将合适的副本提升为新主，并让其他副本改追新主。
+4. **配置提供者（Configuration Provider）**：客户端向 Sentinel 查询「当前 master 是谁」，不再把主节点 IP 写死在配置里。
+
+部署上有两条硬前提：第一，官方要求**至少 3 个 Sentinel**，且放进**独立的故障域**（不要三个进程挤在同一台机或同一网段里凑数）；第二，客户端 SDK 必须真正接入 Sentinel 发现，而不是切主后仍死连旧 IP。
+
+同样要记住它的边界：Sentinel 不做哈希槽分片，不能突破单机内存上限；异步复制下已 ACK 写入在切换后仍可能丢失。
+
+## SDOWN 到切换成功，中间谁说了算？
+
+自动切换不是「任意一个 Sentinel 觉得连不上就立刻切主」，否则一次单边网络抖动就会触发灾难性误切。官方把判定拆成两段：
+
+- <Term client:visible term="SDOWN（Subjectively Down，主观下线）" explain="单个 Sentinel 在配置超时内收不到目标实例的有效回复，仅代表它自己认为该实例不可达。">SDOWN（主观下线）</Term>：单个 Sentinel 自己判定某实例不可达。
+- <Term client:visible term="ODOWN（Objectively Down，客观下线）" explain="只针对 master：当同意 master 不可达的 Sentinel 数量达到 quorum 阈值时，才达成客观下线共识。">ODOWN（客观下线）</Term>：当同意 master 不可达的 Sentinel 数量达到配置的 <Term client:visible term="quorum（法定人数）" explain="将 master 标记为 ODOWN 所需的最少 Sentinel 同意票数；注意达到 quorum 只是触发故障判断，真正执行切主还需要 Sentinel 多数派授权。">quorum（法定人数）</Term> 后，才正式将 master 标为客观下线。
+
+还要分清两件事：**`quorum` 决定何时标为 ODOWN，而真正授权并执行 failover，需要 Sentinel 集合形成多数派（majority）**。如果只有少数 Sentinel 活在被隔离的网络分区里，它们无法获得多数授权，从而避免分区脑裂各自选主。
+
+这也是为什么「配 2 个 Sentinel 凑合用」很危险：既不满足官方至少 3 个独立故障域的要求，只要挂掉 1 个就失去多数派，自动切换直接瘫痪。
+
+<DeepDive title="Docker / NAT 下 Sentinel 为什么特别容易踩坑？" badge="运维避坑">
+
+官方 Sentinel 文档特别提醒：在 Docker 容器网络、NAT 或端口映射环境里，Sentinel 与 Redis 互相宣告的内网 IP/端口，往往和 App 客户端实际可达的地址不一致。
+
+结果就是「Sentinel 内部日志显示切主成功了」，但 App 拿到的却是连不通的内网地址或错误端口。上线前务必在客户端所在网络里实测：Sentinel 返回的 master 地址是否真的可达。
+
+</DeepDive>
+
+## 什么时候不该停在 Sentinel，而要走向 Cluster？
+
+如果你的数据量和写入吞吐还能稳稳装进单个 master，保留单分片的全键操作心智（多键事务、无 slot 约束的 Lua 等），停在 Sentinel 是更简单稳妥的选择。
+
+一旦瓶颈变成「**单台机器的内存或写入已经打满，必须水平切开键空间**」，就该走向 **Redis Cluster**：用固定的 16384 个哈希槽把键分散到多个主节点。
+
+```mermaid
+flowchart TD
+    Start["主挂要自动切，数据面怎么长？"] --> Fit{"整库是否仍装得进单个 master？"}
+    Fit -->|"是，且要保留单分片全键心智"| Sentinel["停在 Sentinel：监控 + 自动切主 + 配置发现"]
+    Fit -->|"否，必须水平分片"| Cluster["走向 Cluster：多主 + 哈希槽"]
+    Sentinel --> Bound["边界：异步复制仍可能丢已 ACK 写；无分片扩容"]
+    Cluster --> Next["系列下一篇展开：槽、标签、MOVED/ASK 与部署形态"]
+```
+
+<CompareGrid
+  leftTitle="停在 Sentinel（单分片高可用）"
+  rightTitle="走向 Cluster（多主水平分片）"
+  leftTone="neutral"
+  rightTone="neutral"
+  leftItems={[
+    '整库数据与写入负载仍装得进单个 master',
+    '希望保留完整单分片心智，无需为多键操作操心哈希槽对齐',
+    '核心痛点是主挂自动切换与客户端主节点发现',
+  ]}
+  rightItems={[
+    '单机内存容量或单核写入吞吐已触顶，必须水平扩展',
+    '接受多键命令受哈希槽约束，并使用支持 Cluster 路由的客户端',
+    '注意：Cluster 换的是分片拓扑，依然不是强一致复制',
+  ]}
+/>
+
+Cluster 不是「Sentinel 加强版」：它解决的是**容量与吞吐的水平切分**，并没有把异步复制变成强一致。关于 16384 个哈希槽与客户端路由纠正，系列下一篇 [Redis Cluster 哈希槽](https://ximouzhao.com/article/redis-cluster-hash-slots) 会专门展开。
+
+## 一句话因果收束与上线自查
+
+整条因果链串起来其实很短：
+
+> App 写入 → master 改完内存立刻应答 → 复制流异步追副本 → 主在「未送达窗口」宕机，新主可能缺少刚 ACK 的写 → `WAIT` 只推高副本确认数、不等于强一致 → 无持久化空主自动归队可能冲空副本 → 至少 3 个独立故障域 Sentinel 负责单分片监控与切主（ODOWN 看 `quorum`，真正切主看多数派）→ 单机装不下再上 Cluster。
+
+上线前可以用这份清单做一次快速核对：
+
+- [ ] 业务已接受默认异步复制边界：**写成功应答 ≠ 副本已应用**。
+- [ ] 对关键写入评估过 `WAIT`，且代码严格校验返回的副本确认数 `>= N`。
+- [ ] master 已开启持久化，或已禁用无持久化实例崩溃后的自动原地拉起。
+- [ ] Sentinel 至少 3 个并分布在独立故障域；客户端使用 Sentinel 模式而非写死 IP。
+- [ ] 明确区分 `quorum`（判 ODOWN）与多数派（授权 failover），不配 2 节点凑数。
+- [ ] 单分片装得下就留在 Sentinel；容量/写入触顶再切 Cluster。
+
+<Callout type="note" title="记住一句话">
+  主挂可以自动切；但刚成功的写入，仍可能停在「尚未送达副本」的那几毫秒复制延迟里。
+</Callout>
+
+<DeepDive title="来源与延伸阅读（证据复核日期：2026-08-15）" badge="参考出处">
+
+- **Redis 官方复制文档**（默认异步、PSYNC / 全量重同步、无持久化空主风险、WAIT 可选确认）：[redis.io/docs — Replication](https://redis.io/docs/latest/operate/oss_and_stack/management/replication/)
+- **WAIT 命令参考**（阻塞至 N 个副本确认或超时；非强一致；须检查返回值）：[redis.io/docs — WAIT](https://redis.io/docs/latest/commands/wait/)
+- **Redis Sentinel 官方文档**（监控、通知、自动 failover、配置提供者；至少 3 个与故障域；quorum 与多数派；异步复制丢写边界）：[redis.io/docs — Sentinel](https://redis.io/docs/latest/operate/oss_and_stack/management/sentinel/)
+- **系列上一篇（本机 RDB / AOF）**：[本机磁盘还剩什么](https://ximouzhao.com/article/redis-persistence-rdb-aof)
+- **系列下一篇（哈希槽水平扩展）**：[Redis Cluster 哈希槽](https://ximouzhao.com/article/redis-cluster-hash-slots)
+
+</DeepDive>

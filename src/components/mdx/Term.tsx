@@ -7,19 +7,25 @@ interface TermProps {
 }
 
 export default function Term({ term, explain, children }: TermProps) {
-  const [open, setOpen] = useState(false);
+  const [hoverOpen, setHoverOpen] = useState(false);
+  const [pinnedOpen, setPinnedOpen] = useState(false);
   const wrapRef = useRef<HTMLSpanElement>(null);
   const tooltipId = useId();
+  const open = hoverOpen || pinnedOpen;
 
   useEffect(() => {
     if (!open) return;
     const onOutside = (e: MouseEvent | TouchEvent) => {
       if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
-        setOpen(false);
+        setPinnedOpen(false);
+        setHoverOpen(false);
       }
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') {
+        setPinnedOpen(false);
+        setHoverOpen(false);
+      }
     };
     document.addEventListener('mousedown', onOutside);
     document.addEventListener('touchstart', onOutside);
@@ -37,14 +43,18 @@ export default function Term({ term, explain, children }: TermProps) {
     <span
       ref={wrapRef}
       className="relative inline-block align-baseline"
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
+      onPointerEnter={(e) => {
+        if (e.pointerType === 'mouse') setHoverOpen(true);
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType === 'mouse') setHoverOpen(false);
+      }}
     >
       <button
         type="button"
         aria-expanded={open}
         aria-describedby={open ? tooltipId : undefined}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => setPinnedOpen((v) => !v)}
         className="inline cursor-help border-b border-dashed border-indigo-500/75 dark:border-indigo-400/75 px-0.5 font-medium text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/10 rounded-xs transition-colors"
       >
         {label}

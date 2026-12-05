@@ -24,11 +24,17 @@ export function formatDate(date: Date): string {
 export function estimateReadingTime(body: string | undefined): { words: number; minutes: number } {
   if (!body) return { words: 0, minutes: 1 };
   const cleaned = body
+    .replace(/^import\s+.*$/gm, ' ')
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
-    .replace(/<[^>]+>/g, ' ');
+    .replace(/<\/?[A-Za-z][^>\n]*>/g, ' ');
   const cjk = (cleaned.match(/[\u4e00-\u9fff\u3400-\u4dbf]/g) || []).length;
-  const latin = (cleaned.replace(/[\u4e00-\u9fff\u3400-\u4dbf]/g, ' ').match(/[A-Za-z0-9_]+/g) || []).length;
+  const latin = (
+    cleaned
+      .replace(/[\u4e00-\u9fff\u3400-\u4dbf]/g, ' ')
+      .replace(/\b(?:client:visible|client:load|className|leftTitle|rightTitle|leftTone|rightTone|leftItems|rightItems|readingPath|takeaways|audience|highlight|summary|defaultOpen)\b/g, ' ')
+      .match(/[A-Za-z0-9_]+/g) || []
+  ).length;
   const words = cjk + latin;
   const minutes = Math.max(1, Math.round(cjk / 350 + latin / 200));
   return { words, minutes };
