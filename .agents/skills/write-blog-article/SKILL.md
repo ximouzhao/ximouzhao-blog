@@ -1,6 +1,6 @@
 ---
 name: write-blog-article
-description: End-to-end 95-point technical writing and diagram-first workflow for ximouzhao-blog (Astro 5 + MDX + Mermaid v11 + inline SVG + KaTeX). Enforces single ABT spine, 4 genre archetypes, 70/20/10 asymmetric depth budget, Read-See-Play visual architecture, Show-the-Wire physical evidence, sparse signal budget, and 8 binary pre-publish gates. Use whenever creating a new blog post, rewriting/polishing an existing post, or turning a complex topic into a high-craft explainer.
+description: End-to-end 95-point technical writing and diagram-first workflow for ximouzhao-blog (Astro 5 + MDX + Mermaid v11 + inline SVG + KaTeX). Enforces single ABT spine, 4 genre archetypes, 70/20/10 asymmetric depth budget, Read-See-Play visual architecture, Show-the-Wire physical evidence, 1-concept-per-beat pacing, sparse signal budget, and 8 binary pre-publish gates. Use whenever creating a new blog post, rewriting/polishing an existing post, or turning a complex topic into a high-craft explainer.
 ---
 
 # Write Blog Article — 95 分技术写作与图解工作流
@@ -92,12 +92,19 @@ description: End-to-end 95-point technical writing and diagram-first workflow fo
 - **至少 ≥2 处认知翻转**：主动立起读者最自然的直觉误解（“以为补上 X 就稳了”），再拿物理约束当面击穿它（“但在条件 Y 下依然崩塌”）。
 - **Bold, But True + 翻车诚实度**：绝不写“各有优劣，请结合业务场景综合评估”。给出可证伪的条件与临界阈值，并诚实写明推荐方案上线后的失效边界、代价与监控/熔断护栏。
 
-### 3. 散文写因果，列表写枚举
+### 3. 单步坡度控制与术语按需出场（1-Concept-Per-Beat & Just-in-Time）
+物理证据越硬核，越要防“术语倾倒”把读者瞬间甩下车，严守 4 条坡度铁律：
+1. **每段最多引入 1–2 个新术语**：绝不把 4–5 个底层协议字段/命令塞进同一个自然段里轰炸读者。
+2. **按需出场（Just-in-Time）**：本节推导还用不到的概念绝不提前剧透（例如先讲完 `offset` 缺口，再在下一节“重连核对账本”时引出 `replid`）。
+3. **先给生活化直觉挂钩，再亮协议名与命令**：先用一句话建立直观画面（如“主库记账、从库照抄，`offset` 就是抄账进度条”），再落到精确字段/命令，做到真正的“低门槛进入、高上限落脚”。
+4. **主线流畅，次要协议推导进 `<DeepDive>`**：诸如字节逐位计算、内部心跳命令（如 `REPLCONF ACK`）、冷门次级字段（如 `master_replid2`）放进可选 `<DeepDive>`，让顺读主线的人丝滑到底、想抠协议的人按需展开（仍严禁把主因果或全景图藏进 `<DeepDive>`）。
+
+### 4. 散文写因果，列表写枚举
 - 凡包含“因为 → 导致 → 反而引发”的机理推演，**必须写成连贯自然的因果散文**（如 Amazon 6-Pager）。
 - Bullet 列表与表格仅用于严格并列的维度对比、参数速查与上线核对清单。
 - 保持 390px 移动端呼吸感（单段原则 80–160 字 / 手机 3–5 行），彻底杜绝“本文主载体为图表”“如上文所述，下一章我们将……”等元叙事腔调。
 
-### 4. 严控信号预算（Signal Budget）与防套壳测试
+### 5. 严控信号预算（Signal Budget）与防套壳测试
 **废除“每 350–500 字强插一个组件”的机械指标**，改由以下硬上限约束：
 - **Callout 提示框**：全篇 **≤ 2–3 个**，只留给“忽略必踩线上大坑”或“核心认知翻转”。
 - **正文加粗占比**：严格 **< 10%**，只加粗可串起扫读主干的关键短语；禁止整句加粗，禁止连续 ≥3 段出现“加粗词 + 对称两句”或“不仅是 X，更是 Y”等 AI 腔句式。
@@ -105,7 +112,7 @@ description: End-to-end 95-point technical writing and diagram-first workflow fo
 - **零回声原则（Zero Echo）**：相邻两屏绝不把正文换个说法再塞进 `<Callout>`、`<CompareGrid>` 或小节总结里复读。
 - **Strip-the-Chrome & Coherence 删减测试**：假想剥掉所有卡片、徽章和提示框退回纯 Markdown，文章必须依然硬核有骨架；指着每个组件和配图问一句“删掉它，读者对核心机制的理解会受损吗？”若答案只是“页面变素了”，立刻删。
 
-### 5. 组件速查与渲染硬规则（`src/components/mdx/` & `src/components/diagrams/`）
+### 6. 组件速查与渲染硬规则（`src/components/mdx/` & `src/components/diagrams/`）
 
 | 内容形态 | 选用组件 / 语法 | Hydration | 使用规范 |
 | :--- | :--- | :--- | :--- |
@@ -114,7 +121,7 @@ description: End-to-end 95-point technical writing and diagram-first workflow fo
 | 时序图 / 状态机 / ≤7 节点精简决策树 | ```` ```mermaid ````（v11 `neo` + Lightbox） | 懒加载 | 纯 `.md` 可在首行写 `%% title: 结论图题` 自动生成 `<figcaption>`；禁止节点内写 `<br>` 等原始 HTML，改用 `\n` |
 | 选型/决策指南文首 30 秒速览 | `<TlDr />` | 零 JS (`.astro`) | **仅限选型/决策指南**；机制深挖与硬核科普禁用 |
 | 正反误区对照 / 方案硬阈值对比 | `<CompareGrid />` | 零 JS (`.astro`) | 克制使用，严禁与紧邻正文同义复读 |
-| 源码推导、冷门边界、参考文献汇总 | `<DeepDive />` | 零 JS (`.astro`) | 默认折叠，绝不把核心主链路藏进折叠块 |
+| 源码/次要协议推导、冷门边界、参考文献 | `<DeepDive />` | 零 JS (`.astro`) | 默认折叠；承接逐字节计算、内部心跳或冷门次级字段，绝不把核心主链路藏进折叠块 |
 | 极少数致命线上坑提示 | `<Callout />` | 零 JS (`.astro`) | 全篇 ≤ 2–3 个，零回声 |
 | 多语言代码 / 多场景配置切换 | `<Tabs client:visible />` | React Island | 仅用于同层级并列路径（2–4 标签），绝不隐藏时序步骤 |
 | 句中陌生术语轻浮层 | `<Term client:visible />` | React Island | 克制使用（≤ 4–6 处），行内半句话更顺时直接写正文 |
