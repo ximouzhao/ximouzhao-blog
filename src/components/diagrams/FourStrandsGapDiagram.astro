@@ -1,0 +1,262 @@
+---
+/**
+ * Zero-JS inline SVG small-multiples diagram comparing Paul Nation's (2007) balanced
+ * Four Strands (25% each) vs. a typical Chinese software engineer's skewed profile
+ * where Fluency Development is nearly 0%.
+ */
+---
+
+<svg
+  viewBox="0 0 880 398"
+  width="100%"
+  class="four-strands-svg"
+  role="img"
+  aria-label="Paul Nation 四股平衡模型对比图：左侧理想状态为意义输入、意义输出、语言精学与流利度训练各占 25%；右侧典型中国工程师把绝大多数时间花在阅读文档与精学，流利度训练几乎为 0%"
+>
+  <!-- Outer background -->
+  <rect
+    x="1"
+    y="1"
+    width="878"
+    height="396"
+    rx="14"
+    fill="var(--bg-card)"
+    stroke="var(--border-subtle)"
+    stroke-width="1.2"
+  />
+
+  <!-- ==================== LEFT PANEL: Nation's Balanced Four Strands ==================== -->
+  <g>
+    <rect
+      x="18"
+      y="18"
+      width="412"
+      height="362"
+      rx="12"
+      fill="var(--bg-subtle)"
+      fill-opacity="0.45"
+      stroke="#10b981"
+      stroke-opacity="0.45"
+      stroke-width="1.3"
+    />
+    <path
+      d="M 19 30 Q 19 19 30 19 L 418 19 Q 429 19 429 30 L 429 66 L 19 66 Z"
+      class="fs-green-header"
+    />
+    <text x="36" y="40" class="fs-bold fs-primary" font-size="13.5">Paul Nation 四股平衡模型（2007）</text>
+    <text x="36" y="57" class="fs-green-text fs-bold" font-size="11">四股各占 ~25%，能力才能同步转化为实时流利</text>
+
+    <!-- Bar 1: Meaning-focused Input 25% -->
+    <text x="36" y="96" class="fs-bold fs-primary" font-size="12">1. 意义输入（听 / 读懂内容）</text>
+    <text x="412" y="96" text-anchor="end" class="fs-mono fs-indigo-text fs-bold" font-size="11.5">25%</text>
+    <rect x="36" y="104" width="376" height="22" rx="6" class="fs-track" />
+    <rect x="36" y="104" width="150" height="22" rx="6" class="fs-bar-indigo" />
+    <text x="196" y="119" class="fs-muted" font-size="10.5">广泛听读真实可理解材料</text>
+
+    <!-- Bar 2: Meaning-focused Output 25% -->
+    <text x="36" y="154" class="fs-bold fs-primary" font-size="12">2. 意义输出（说 / 写表达观点）</text>
+    <text x="412" y="154" text-anchor="end" class="fs-mono fs-indigo-text fs-bold" font-size="11.5">25%</text>
+    <rect x="36" y="162" width="376" height="22" rx="6" class="fs-track" />
+    <rect x="36" y="162" width="150" height="22" rx="6" class="fs-bar-indigo" />
+    <text x="196" y="177" class="fs-muted" font-size="10.5">用英语完成真实沟通任务</text>
+
+    <!-- Bar 3: Language-focused Learning 25% -->
+    <text x="36" y="212" class="fs-bold fs-primary" font-size="12">3. 语言精学（词法 / 语法 / 发音）</text>
+    <text x="412" y="212" text-anchor="end" class="fs-mono fs-indigo-text fs-bold" font-size="11.5">25%</text>
+    <rect x="36" y="220" width="376" height="22" rx="6" class="fs-track" />
+    <rect x="36" y="220" width="150" height="22" rx="6" class="fs-bar-indigo" />
+    <text x="196" y="235" class="fs-muted" font-size="10.5">刻意拆解搭配、连读与误区</text>
+
+    <!-- Bar 4: Fluency Development 25% -->
+    <text x="36" y="270" class="fs-bold fs-green-text" font-size="12">4. 流利度训练（熟词提速自动化）</text>
+    <text x="412" y="270" text-anchor="end" class="fs-mono fs-green-text fs-bold" font-size="11.5">25%</text>
+    <rect x="36" y="278" width="376" height="22" rx="6" class="fs-track" />
+    <rect x="36" y="278" width="150" height="22" rx="6" class="fs-bar-green" />
+    <text x="196" y="293" class="fs-green-text fs-bold" font-size="10.5">零生词限时听辨与口述</text>
+
+    <!-- 25% scale reference tick below Bar 4 -->
+    <line x1="186" y1="302" x2="186" y2="309" stroke="#10b981" stroke-width="1.4" />
+    <text x="186" y="321" text-anchor="middle" class="fs-mono fs-green-text fs-bold" font-size="10">▲ 25% 均衡刻度</text>
+
+    <!-- Left footer note -->
+    <rect x="36" y="330" width="376" height="36" rx="8" class="fs-green-note" />
+    <text x="48" y="352" class="fs-green-text fs-bold" font-size="11">核心原则：四股面积相等，前三股不替代第 4 股</text>
+  </g>
+
+  <!-- ==================== RIGHT PANEL: Typical Engineer's Skewed Profile ==================== -->
+  <g>
+    <rect
+      x="450"
+      y="18"
+      width="412"
+      height="362"
+      rx="12"
+      fill="var(--bg-subtle)"
+      fill-opacity="0.45"
+      stroke="#ef4444"
+      stroke-opacity="0.48"
+      stroke-width="1.3"
+    />
+    <path
+      d="M 451 30 Q 451 19 462 19 L 850 19 Q 861 19 861 30 L 861 66 L 451 66 Z"
+      class="fs-red-header"
+    />
+    <text x="468" y="40" class="fs-bold fs-primary" font-size="13.5">典型中国工程师的实际分布（示意）</text>
+    <text x="468" y="57" class="fs-red-text fs-bold" font-size="11">严重偏科读写与精学，唯独缺失第 4 股</text>
+
+    <!-- Bar 1: Heavy reading input -->
+    <text x="468" y="96" class="fs-bold fs-primary" font-size="12">1. 意义输入（偏重读文档/代码/PR）</text>
+    <text x="844" y="96" text-anchor="end" class="fs-mono fs-secondary fs-bold" font-size="11.5">极重</text>
+    <rect x="468" y="104" width="376" height="22" rx="6" class="fs-track" />
+    <rect x="468" y="104" width="260" height="22" rx="6" class="fs-bar-slate" />
+    <text x="478" y="119" class="fs-bar-label" font-size="10.5">阅读占大头，纯盲听极少</text>
+
+    <!-- Bar 2: Async writing output -->
+    <text x="468" y="154" class="fs-bold fs-primary" font-size="12">2. 意义输出（集中于异步 Slack / PR）</text>
+    <text x="844" y="154" text-anchor="end" class="fs-mono fs-secondary fs-bold" font-size="11.5">偏低</text>
+    <rect x="468" y="162" width="376" height="22" rx="6" class="fs-track" />
+    <rect x="468" y="162" width="110" height="22" rx="6" class="fs-bar-slate" />
+    <text x="588" y="177" class="fs-muted" font-size="10.5">且常由 AI 代写润色</text>
+
+    <!-- Bar 3: Study -->
+    <text x="468" y="212" class="fs-bold fs-primary" font-size="12">3. 语言精学（背单词 App / 查语法）</text>
+    <text x="844" y="212" text-anchor="end" class="fs-mono fs-secondary fs-bold" font-size="11.5">偏重</text>
+    <rect x="468" y="220" width="376" height="22" rx="6" class="fs-track" />
+    <rect x="468" y="220" width="220" height="22" rx="6" class="fs-bar-slate" />
+    <text x="478" y="235" class="fs-bar-label" font-size="10.5">知识多留在「只读冷库」</text>
+
+    <!-- Bar 4: Missing Fluency Development! -->
+    <text x="468" y="270" class="fs-bold fs-red-text" font-size="12">4. 流利度训练（低延迟听辨与限时口述）</text>
+    <text x="844" y="270" text-anchor="end" class="fs-mono fs-red-text fs-bold" font-size="11.5">≈ 0%</text>
+    <rect
+      x="468"
+      y="278"
+      width="376"
+      height="22"
+      rx="6"
+      class="fs-red-empty"
+      stroke="#ef4444"
+      stroke-width="1.4"
+      stroke-dasharray="4 3"
+    />
+    <rect x="468" y="278" width="10" height="22" rx="4" fill="#ef4444" />
+    <text x="488" y="293" class="fs-red-text fs-bold" font-size="10.8">← 致命缺口：开会发憋的真正根因</text>
+
+    <!-- Matching 25% scale reference tick below Bar 4 -->
+    <line x1="618" y1="302" x2="618" y2="309" stroke="#ef4444" stroke-width="1.4" />
+    <text x="618" y="321" text-anchor="middle" class="fs-mono fs-red-text fs-bold" font-size="10">▲ 25% 均衡刻度（同比例）</text>
+
+    <!-- Right footer note -->
+    <rect x="468" y="330" width="376" height="36" rx="8" class="fs-red-note" />
+    <text x="480" y="352" class="fs-red-text fs-bold" font-size="11">失衡结果：冷库越扩容，实时提取延迟越难下降</text>
+  </g>
+</svg>
+
+<style>
+  .four-strands-svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  }
+  .fs-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .fs-bold {
+    font-weight: 700;
+  }
+  .fs-primary {
+    fill: var(--text-primary);
+  }
+  .fs-secondary {
+    fill: var(--text-secondary);
+  }
+  .fs-muted {
+    fill: var(--text-muted);
+  }
+  .fs-track {
+    fill: var(--bg-card);
+    stroke: var(--border-subtle);
+    stroke-width: 1;
+  }
+  .fs-bar-indigo {
+    fill: #4f46e5;
+    fill-opacity: 0.78;
+  }
+  .fs-bar-green {
+    fill: #10b981;
+  }
+  .fs-bar-slate {
+    fill: #475569;
+    fill-opacity: 0.9;
+  }
+  .fs-bar-label {
+    fill: #ffffff;
+    font-weight: 600;
+  }
+  .fs-green-header {
+    fill: rgba(16, 185, 129, 0.11);
+  }
+  .fs-red-header {
+    fill: rgba(239, 68, 68, 0.1);
+  }
+  .fs-green-note {
+    fill: rgba(16, 185, 129, 0.09);
+    stroke: rgba(16, 185, 129, 0.38);
+    stroke-width: 1.1;
+  }
+  .fs-red-note {
+    fill: rgba(239, 68, 68, 0.09);
+    stroke: rgba(239, 68, 68, 0.38);
+    stroke-width: 1.1;
+  }
+  .fs-red-empty {
+    fill: rgba(239, 68, 68, 0.07);
+  }
+  .fs-indigo-text {
+    fill: #4338ca;
+  }
+  .fs-green-text {
+    fill: #047857;
+  }
+  .fs-red-text {
+    fill: #dc2626;
+  }
+  :global(.dark) .fs-bar-indigo {
+    fill: #818cf8;
+    fill-opacity: 0.85;
+  }
+  :global(.dark) .fs-bar-slate {
+    fill: #475569;
+    fill-opacity: 0.85;
+  }
+  :global(.dark) .fs-bar-label {
+    fill: #f8fafc;
+  }
+  :global(.dark) .fs-green-header {
+    fill: rgba(52, 211, 153, 0.15);
+  }
+  :global(.dark) .fs-red-header {
+    fill: rgba(248, 113, 113, 0.15);
+  }
+  :global(.dark) .fs-green-note {
+    fill: rgba(52, 211, 153, 0.11);
+    stroke: rgba(52, 211, 153, 0.4);
+  }
+  :global(.dark) .fs-red-note {
+    fill: rgba(248, 113, 113, 0.11);
+    stroke: rgba(248, 113, 113, 0.4);
+  }
+  :global(.dark) .fs-red-empty {
+    fill: rgba(248, 113, 113, 0.1);
+  }
+  :global(.dark) .fs-indigo-text {
+    fill: #a5b4fc;
+  }
+  :global(.dark) .fs-green-text {
+    fill: #34d399;
+  }
+  :global(.dark) .fs-red-text {
+    fill: #fca5a5;
+  }
+</style>

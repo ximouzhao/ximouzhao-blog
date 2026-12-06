@@ -33,7 +33,7 @@ const totalAvailable = seriesCards.reduce((sum, item) => sum + item.progress.ava
 
 <BaseLayout
   title="专栏"
-  description="体系化、循序渐进的深度技术专栏，按阶段串联底层原理、高可用架构与生产实战防线。"
+  description="体系化、循序渐进的深度专栏，涵盖底层技术内核与工程师系统英语能力建设。"
 >
   <div class="mx-auto max-w-5xl px-4 sm:px-6 pt-8 sm:pt-10 pb-8">
     <!-- Aurora Header Banner -->
@@ -41,17 +41,17 @@ const totalAvailable = seriesCards.reduce((sum, item) => sum + item.progress.ava
       <div class="pointer-events-none absolute inset-0 bg-dot-grid opacity-45" aria-hidden="true"></div>
       <div class="relative z-10 max-w-3xl space-y-3">
         <div class="inline-flex items-center gap-2 rounded-full border border-indigo-500/20 bg-[var(--bg-card)]/85 px-3 py-1 text-xs font-semibold text-[var(--accent)] shadow-2xs">
-          <span>SERIES · 体系化技术专栏</span>
+          <span>SERIES · 体系化专栏</span>
         </div>
 
         <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
           <span class="bg-gradient-to-r from-slate-900 via-indigo-700 to-blue-600 dark:from-white dark:via-indigo-300 dark:to-sky-400 bg-clip-text text-transparent">
-            深度技术专栏
+            深度专栏
           </span>
         </h1>
 
         <p class="text-sm sm:text-[15px] leading-relaxed text-[var(--text-secondary)]">
-          把零散踩坑拢成循序渐进的知识阶梯：每篇只回答一个核心问题、拆透底层物理机制，串联出完整的系统心智。当前共 {seriesCards.length} 个专栏，已上线 {totalAvailable} / {totalEpisodes} 篇。
+          把零散经验拢成循序渐进的知识阶梯：每篇只回答一个核心问题、拆透底层机制，串联出完整的系统心智。当前共 {seriesCards.length} 个专栏，已上线 {totalAvailable} / {totalEpisodes} 篇。
         </p>
       </div>
     </section>

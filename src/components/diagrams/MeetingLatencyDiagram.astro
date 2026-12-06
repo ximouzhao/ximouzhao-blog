@@ -1,0 +1,281 @@
+---
+/**
+ * Zero-JS inline SVG diagram comparing parallel turn-taking pipelining (native/automated)
+ * vs. serialized cognitive traffic jam (non-native engineer in live English meetings)
+ * against the ~200 ms conversational turn-taking window (Stivers et al. 2009; Levinson & Torreira 2015).
+ */
+---
+
+<svg
+  viewBox="0 0 900 470"
+  width="100%"
+  class="meeting-latency-svg"
+  role="img"
+  aria-label="英语会议 200ms 话轮切换窗口对比图：熟练者并行听懂与提前构思，在 200ms 窗口内自然接话；非母语者在声学解码与串行中译英上耗时 2 到 4 秒，窗口早已关闭"
+>
+  <defs>
+    <marker id="ml-arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--text-muted)" />
+    </marker>
+    <marker id="ml-arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981" />
+    </marker>
+    <marker id="ml-arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444" />
+    </marker>
+  </defs>
+
+  <!-- Outer card -->
+  <rect
+    x="1"
+    y="1"
+    width="898"
+    height="468"
+    rx="14"
+    fill="var(--bg-card)"
+    stroke="var(--border-subtle)"
+    stroke-width="1.2"
+  />
+
+  <!-- Header -->
+  <text x="32" y="36" class="ml-title" font-size="15">为什么一进会议就赶不上抢麦？200 ms 窗口 vs. 大脑产出流水线</text>
+  <rect x="646" y="18" width="222" height="26" rx="13" class="ml-indigo-pill" />
+  <text x="757" y="35" text-anchor="middle" class="ml-mono ml-indigo-text ml-bold" font-size="11">
+    典型话轮切换窗口 ≈ 200 ms
+  </text>
+
+  <!-- Shared Time Axis & 200ms Turn Window Highlight Band -->
+  <rect x="370" y="82" width="38" height="278" class="ml-window-band" />
+  <line x1="370" y1="82" x2="370" y2="360" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3" />
+  <line x1="408" y1="82" x2="408" y2="360" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4 3" />
+
+  <text x="200" y="79" text-anchor="middle" class="ml-muted ml-bold" font-size="11.5">← 同事正在发言（T &lt; 0）→</text>
+  <rect x="342" y="56" width="94" height="22" rx="6" class="ml-red-pill" />
+  <text x="389" y="71" text-anchor="middle" class="ml-mono ml-red-text ml-bold" font-size="10.8">~200 ms 窗口</text>
+  <text x="640" y="79" text-anchor="middle" class="ml-muted ml-bold" font-size="11.5">下一个说话人已接管话筒（T &gt; 200 ms）→</text>
+
+  <!-- ==================== LANE 1: Parallel Pipeline (Native / Automated) ==================== -->
+  <rect
+    x="28"
+    y="92"
+    width="844"
+    height="114"
+    rx="11"
+    fill="var(--bg-subtle)"
+    fill-opacity="0.55"
+    stroke="var(--border-subtle)"
+    stroke-width="1.1"
+  />
+  <rect x="28" y="92" width="5" height="114" rx="2.5" fill="#10b981" />
+
+  <text x="46" y="114" class="ml-bold ml-primary" font-size="13">熟练表达者（并行流水线：听懂与构思重叠）</text>
+  <text x="854" y="114" text-anchor="end" class="ml-green-text ml-bold" font-size="11.5">命中窗口 · 自然接话</text>
+
+  <!-- Row 1a: Listening -->
+  <rect x="46" y="125" width="324" height="30" rx="7" class="ml-slate-box" />
+  <text x="208" y="144" text-anchor="middle" class="ml-primary ml-bold" font-size="11.5">
+    自动听懂 + 预判句子何时收尾
+  </text>
+
+  <!-- Row 1b: Parallel Planning overlapped BEFORE T=0 -->
+  <rect x="162" y="163" width="230" height="30" rx="7" class="ml-indigo-box" />
+  <text x="277" y="182" text-anchor="middle" class="ml-indigo-text ml-bold" font-size="11.2">
+    并行构思 + 调取现成语块 (≥ 600 ms)
+  </text>
+
+  <!-- Output right inside the 200ms window -->
+  <line x1="392" y1="178" x2="408" y2="178" stroke="#10b981" stroke-width="2" marker-end="url(#ml-arrow-green)" />
+  <rect x="412" y="146" width="222" height="44" rx="8" class="ml-green-box" />
+  <text x="523" y="165" text-anchor="middle" class="ml-green-text ml-bold" font-size="12">
+    ✓ T ≈ +200 ms 顺滑开口接话
+  </text>
+  <text x="523" y="182" text-anchor="middle" class="ml-secondary" font-size="10.8">
+    “Good point, one caveat on…”
+  </text>
+
+  <!-- ==================== LANE 2: Serial Bottleneck (Non-Native Choke) ==================== -->
+  <rect
+    x="28"
+    y="220"
+    width="844"
+    height="138"
+    rx="11"
+    fill="var(--bg-subtle)"
+    fill-opacity="0.55"
+    stroke="#ef4444"
+    stroke-opacity="0.45"
+    stroke-width="1.2"
+  />
+  <rect x="28" y="220" width="5" height="138" rx="2.5" fill="#ef4444" />
+
+  <text x="46" y="242" class="ml-bold ml-primary" font-size="13">书面稳但缺流利度训练（串行堵车：三重串行税叠加）</text>
+  <text x="854" y="242" text-anchor="end" class="ml-red-text ml-bold" font-size="11.5">常见卡壳 2–4 秒（示意）</text>
+
+  <!-- Serial Step 1: Heavy acoustic decoding spills past T=0 -->
+  <rect x="46" y="256" width="388" height="34" rx="7" class="ml-amber-box" />
+  <text x="240" y="277" text-anchor="middle" class="ml-amber-text ml-bold" font-size="11.5">
+    ① 声学解码吃满工作记忆（连读弱读 + 多口音，听完还慢半拍）
+  </text>
+
+  <!-- Serial Step 2: Word-by-word translation -->
+  <line x1="436" y1="273" x2="452" y2="273" stroke="#ef4444" stroke-width="1.8" marker-end="url(#ml-arrow-red)" />
+  <rect x="458" y="256" width="188" height="34" rx="7" class="ml-red-box" />
+  <text x="552" y="277" text-anchor="middle" class="ml-red-text ml-bold" font-size="11.2">
+    ② 中文构思 → 逐词中译英
+  </text>
+
+  <!-- Serial Step 3: Self-monitoring tax -->
+  <line x1="648" y1="273" x2="664" y2="273" stroke="#ef4444" stroke-width="1.8" marker-end="url(#ml-arrow-red)" />
+  <rect x="670" y="256" width="184" height="34" rx="7" class="ml-red-box" />
+  <text x="762" y="277" text-anchor="middle" class="ml-red-text ml-bold" font-size="11.2">
+    ③ 自我监听（查时态/怕说错）
+  </text>
+
+  <!-- Missed window annotation bar -->
+  <rect x="416" y="302" width="438" height="42" rx="8" class="ml-red-callout" />
+  <text x="432" y="320" class="ml-red-text ml-bold" font-size="12">
+    ✕ 终于拼出句子（示意 T ≈ +2.5 ~ 4.0 s）时，窗口早已关闭
+  </text>
+  <text x="432" y="337" class="ml-secondary" font-size="11">
+    别人早已接走话筒切到下个议题，只能把刚想好的好观点咽回去（“憋得很”）
+  </text>
+
+  <!-- ==================== Bottom Contrast Strip: Why Writing Hid This ==================== -->
+  <rect
+    x="28"
+    y="374"
+    width="844"
+    height="76"
+    rx="10"
+    fill="var(--bg-subtle)"
+    stroke="var(--border-subtle)"
+    stroke-width="1.2"
+  />
+  <text x="46" y="396" class="ml-bold ml-indigo-text" font-size="12.2">对照异步书面（Slack / PR / 文档）：为什么平时察觉不到？</text>
+  <text x="46" y="418" class="ml-secondary" font-size="11.5">
+    异步写作抽掉了 200 ms 截止线：随时可停顿、回删改写或交由 AI 润色，串行编码延迟被完整隐藏。
+  </text>
+  <text x="46" y="438" class="ml-muted" font-size="9.8">
+    依据：Stivers et al. (2009, PNAS) 问答均值 208 ms（英语均值 236 ms / 中位数 0 ms）；Levinson &amp; Torreira (2015) 典型间隔 ~200 ms，单词规划 ≥ 600 ms。
+  </text>
+</svg>
+
+<style>
+  .meeting-latency-svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  }
+  .ml-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .ml-title {
+    font-weight: 700;
+    fill: var(--text-primary);
+  }
+  .ml-bold {
+    font-weight: 700;
+  }
+  .ml-primary {
+    fill: var(--text-primary);
+  }
+  .ml-secondary {
+    fill: var(--text-secondary);
+  }
+  .ml-muted {
+    fill: var(--text-muted);
+  }
+  .ml-window-band {
+    fill: rgba(239, 68, 68, 0.08);
+  }
+  .ml-indigo-pill {
+    fill: rgba(79, 70, 229, 0.1);
+    stroke: rgba(79, 70, 229, 0.35);
+    stroke-width: 1;
+  }
+  .ml-indigo-box {
+    fill: rgba(79, 70, 229, 0.11);
+    stroke: rgba(79, 70, 229, 0.45);
+    stroke-width: 1.2;
+  }
+  .ml-slate-box {
+    fill: var(--bg-card);
+    stroke: var(--border-subtle);
+    stroke-width: 1.2;
+  }
+  .ml-green-box {
+    fill: rgba(16, 185, 129, 0.13);
+    stroke: rgba(16, 185, 129, 0.5);
+    stroke-width: 1.3;
+  }
+  .ml-amber-box {
+    fill: rgba(245, 158, 11, 0.12);
+    stroke: rgba(245, 158, 11, 0.5);
+    stroke-width: 1.2;
+  }
+  .ml-red-pill {
+    fill: rgba(239, 68, 68, 0.14);
+    stroke: rgba(239, 68, 68, 0.45);
+    stroke-width: 1;
+  }
+  .ml-red-box {
+    fill: rgba(239, 68, 68, 0.12);
+    stroke: rgba(239, 68, 68, 0.5);
+    stroke-width: 1.2;
+  }
+  .ml-red-callout {
+    fill: rgba(239, 68, 68, 0.09);
+    stroke: rgba(239, 68, 68, 0.4);
+    stroke-width: 1.2;
+  }
+  .ml-indigo-text {
+    fill: #4338ca;
+  }
+  .ml-green-text {
+    fill: #047857;
+  }
+  .ml-amber-text {
+    fill: #b45309;
+  }
+  .ml-red-text {
+    fill: #dc2626;
+  }
+  :global(.dark) .ml-window-band {
+    fill: rgba(248, 113, 113, 0.12);
+  }
+  :global(.dark) .ml-indigo-pill,
+  :global(.dark) .ml-indigo-box {
+    fill: rgba(129, 140, 248, 0.16);
+    stroke: rgba(129, 140, 248, 0.45);
+  }
+  :global(.dark) .ml-green-box {
+    fill: rgba(52, 211, 153, 0.16);
+    stroke: rgba(52, 211, 153, 0.48);
+  }
+  :global(.dark) .ml-amber-box {
+    fill: rgba(251, 191, 36, 0.15);
+    stroke: rgba(251, 191, 36, 0.45);
+  }
+  :global(.dark) .ml-red-pill,
+  :global(.dark) .ml-red-box {
+    fill: rgba(248, 113, 113, 0.17);
+    stroke: rgba(248, 113, 113, 0.5);
+  }
+  :global(.dark) .ml-red-callout {
+    fill: rgba(248, 113, 113, 0.11);
+    stroke: rgba(248, 113, 113, 0.42);
+  }
+  :global(.dark) .ml-indigo-text {
+    fill: #a5b4fc;
+  }
+  :global(.dark) .ml-green-text {
+    fill: #34d399;
+  }
+  :global(.dark) .ml-amber-text {
+    fill: #fbbf24;
+  }
+  :global(.dark) .ml-red-text {
+    fill: #fca5a5;
+  }
+</style>
